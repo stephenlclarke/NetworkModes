@@ -44,7 +44,7 @@ public struct ProfileIcon: Codable, Equatable, Sendable {
 
     public func validated() throws -> Self {
         guard Self.symbols.contains(symbol), !character.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              character.count <= 2, !font.isEmpty, font.count <= 160,
+              character.count == 1, !font.isEmpty, font.count <= 160,
               !character.unicodeScalars.contains(where: { $0.properties.generalCategory == .control }),
               !font.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }), colour.isValid
         else { throw ModeError.invalidSettings }

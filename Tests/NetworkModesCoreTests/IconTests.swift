@@ -4,7 +4,7 @@ import XCTest
 final class IconTests: XCTestCase {
     func testEmojiFontGlyphAndColourRoundTrip() throws {
         let colour = IconColour(red: 0.8, green: 0.2, blue: 0.4)
-        for glyph in ["☕", "✈", "\u{F023}", "👩‍💻"] {
+        for glyph in ["☕", "✈", "\u{F023}", "👩‍💻", "🏴‍☠️"] {
             let icon = ProfileIcon(style: .character, symbol: "airplane", character: glyph, font: "Menlo", colour: colour)
             var library = ProfileLibrary(home: .publicMode)
             let profile = SecurityProfile(name: "Travel", settings: .publicMode, icon: icon)
@@ -35,7 +35,7 @@ final class IconTests: XCTestCase {
 
     func testInvalidGlyphsAndColourValuesAreRejected() {
         var icon = ProfileIcon()
-        for character in ["", "  ", "three", "\n", "\u{0}", "\u{7F}"] {
+        for character in ["", "  ", "◆★", "🏴‍☠️🏠", "three", "\n", "\u{0}", "\u{7F}"] {
             icon.character = character
             XCTAssertThrowsError(try icon.validated())
         }

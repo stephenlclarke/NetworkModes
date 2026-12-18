@@ -32,9 +32,15 @@ struct ProfileIconEditor: View {
                     } else {
                         TextField("Emoji or glyph", text: $icon.character)
                             .focused($characterFocused)
+                            .font(.system(size: 25))
                             .multilineTextAlignment(.center)
                             .frame(width: 82)
                             .accessibilityLabel("Emoji or glyph")
+                            .onChange(of: icon.character) { _, value in
+                                if value.count > 1 {
+                                    icon.character = String(value.prefix(1))
+                                }
+                            }
                     }
                     NativeIconColourWell(colour: $icon.colour)
                         .frame(width: 52, height: 26)

@@ -21,6 +21,11 @@ public struct SecurityProfile: Codable, Identifiable, Equatable, Sendable {
         name = try container.decode(String.self, forKey: .name)
         settings = try container.decode(SecuritySettings.self, forKey: .settings)
         icon = try container.decodeIfPresent(ProfileIcon.self, forKey: .icon) ?? (settings.blockIncoming ? .publicMode : .home)
+        // Older versions allowed two characters. Keep those profiles readable.
+        if icon.character.count == 2,
+           let first = icon.character.first(where: { !$0.isWhitespace }) {
+            icon.character = String(first)
+        }
     }
 
     public func validated() throws -> Self {
