@@ -1,4 +1,4 @@
-name: Release
+name: Release checks
 
 on:
   push:
@@ -6,24 +6,21 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  package:
+  validate:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Test
         run: swift test
-      - name: Package app
-        run: make release
-      - name: Upload release archive
-        uses: actions/upload-artifact@v4
-        with:
-          name: NetworkModes-macos-release
-          path: dist/NetworkModes-macos.zip
-      - name: Publish tagged release
+      - name: Build release configuration
+        run: BUILD_CONFIGURATION=release ./script/build_and_run.sh --build-only
+      - name: Verify tag matches app version
         if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/NetworkModes-macos.zip --title "Network Modes $GITHUB_REF_NAME" --generate-notes
+        run: |
+          version=$(plutil -extract CFBundleShortVersionString raw dist/NetworkModes.app/Contents/Info.plist)
+          test "$GITHUB_REF_NAME" = "v$version"

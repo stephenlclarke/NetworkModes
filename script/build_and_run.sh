@@ -6,7 +6,7 @@ MODE="${1:-run}"
 APP_NAME="NetworkModes"
 BUNDLE_ID="tools.xyzzy.NetworkModes"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP_BUNDLE="$ROOT_DIR/dist/$APP_NAME.app"
+APP_BUNDLE="${NETWORK_MODES_BUILD_BUNDLE:-$ROOT_DIR/dist/$APP_NAME.app}"
 CONFIGURATION="${BUILD_CONFIGURATION:-debug}"
 
 # Print the supported build and launch options.
@@ -41,13 +41,15 @@ build_bundle() {
 <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
 <key>CFBundleName</key><string>Network Modes</string>
 <key>CFBundleDisplayName</key><string>Network Modes</string>
-<key>CFBundleVersion</key><string>7</string>
-<key>CFBundleShortVersionString</key><string>1.0.6</string>
+<key>CFBundleVersion</key><string>8</string>
+<key>CFBundleShortVersionString</key><string>1.1.0</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSLocationUsageDescription</key><string>Network Modes reads nearby Wi-Fi access points. It records this Mac's location if you enable observation locations.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>Network Modes reads nearby Wi-Fi access points. It records this Mac's location if you enable observation locations.</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
@@ -66,7 +68,9 @@ main() {
         run|--build-only|--install|--verify|--logs|--telemetry|--debug) ;;
         *) usage >&2; return 2 ;;
     esac
-    pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+    if [[ "$MODE" != --build-only || "$APP_BUNDLE" == "$ROOT_DIR/dist/$APP_NAME.app" ]]; then
+        pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+    fi
     build_bundle
     case "$MODE" in
         --build-only) return ;;

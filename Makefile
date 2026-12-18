@@ -1,4 +1,4 @@
-.PHONY: build run install test coverage-check lint ci release
+.PHONY: build run install test coverage-check lint ci release notarize
 
 build:
 	./script/build_and_run.sh --build-only
@@ -26,3 +26,6 @@ ci: lint test coverage-check build
 release:
 	BUILD_CONFIGURATION=release ./script/build_and_run.sh --build-only
 	ditto -c -k --sequesterRsrc --keepParent dist/NetworkModes.app dist/NetworkModes-macos.zip
+
+notarize:
+	python3 script/notarize.py

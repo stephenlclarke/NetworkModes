@@ -5,7 +5,7 @@
 <p>
   <img align="left" hspace="20" src="Assets/NetworkModesIcon.png" width="200" alt="Network Modes icon: a cyan shield with a home and Wi-Fi mark" />
   <a href="https://github.com/stephenlclarke/NetworkModes/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/stephenlclarke/NetworkModes/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
-  <a href="https://github.com/stephenlclarke/NetworkModes/actions/workflows/release.yml"><img alt="Release" src="https://github.com/stephenlclarke/NetworkModes/actions/workflows/release.yml/badge.svg" /></a>
+  <a href="https://github.com/stephenlclarke/NetworkModes/actions/workflows/release.yml"><img alt="Release checks" src="https://github.com/stephenlclarke/NetworkModes/actions/workflows/release.yml/badge.svg" /></a>
   <a href="https://github.com/stephenlclarke/NetworkModes/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/stephenlclarke/NetworkModes" /></a>
   <a href="#install"><img alt="Platform: macOS 14 or later" src="https://img.shields.io/badge/platform-macOS%2014%2B-lightgrey?logo=apple" /></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-blue.svg" /></a>
@@ -39,7 +39,10 @@ A native macOS menu bar app for switching between saved security profiles. Use P
 - Choose a system symbol, emoji or font glyph for each profile. Select any installed font and use the standard macOS colour picker for symbols and monochrome glyphs. The active profile's icon appears in the menu bar.
 - Control the firewall, incoming connections, stealth mode, display timers and screen-lock preferences.
 - Keep an original Home snapshot separate from the editable profiles. Recover it even after renaming or deleting Home.
-- Read the live settings after each change. A profile is shown as active only when its managed settings match.
+- Check each setting after a switch. See the profile value, the value read from the Mac and whether they match. Restore the previous settings if a switch only partly succeeds.
+- Import and export profile backups from Settings. An import keeps the original Home snapshot already on this Mac.
+- See nearby Wi-Fi access points, their radio details and optional observation locations. A successful switch remembers the profile for the connected access point.
+- Choose whether to get a Public reminder on unfamiliar Wi-Fi or start the app at login.
 - Keep profiles on this Mac with private file permissions. No accounts, telemetry or cloud storage.
 
 ## Install
@@ -48,7 +51,7 @@ Requires macOS 14 or later. Download the app archive from [Releases](https://git
 
 Settings opens once on first launch. After that the app stays in the menu bar. Open the app again from Applications to bring Settings forward if the icon is hidden among other menu bar items.
 
-Builds are ad-hoc signed for local use. They are not Developer ID signed or notarised. macOS may require you to approve the downloaded app in Privacy & Security. Only approve a build whose source and origin you trust.
+GitHub release ZIPs from v1.1.0 contain a Developer ID signed app with Apple's notarisation ticket attached. Development builds and the archives from `make release` use ad-hoc signing for local use. macOS may require you to approve an ad-hoc build in Privacy & Security. Only approve a build whose source and origin you trust.
 
 To build and install from source:
 
@@ -74,6 +77,28 @@ Choose **About** from the menu bar to see the app icon, contact email, version, 
 
 The menu bar checkmark shows the active profile. Open **Status** for the live firewall and FileVault settings. Choose **Settings…** or press **⌘,** when Network Modes has focus. Settings and About stay open until you close them.
 
+The menu shows when a profile is verified, when a switch is running and when settings differ. It refreshes after wake and network changes. Choose **Last Switch Result…** to compare the requested values with those read back from macOS. The result opens automatically if a setting differs or a step fails. If the switch changed settings before it stopped, **Restore Previous Settings…** applies the values read immediately before the switch. Click a setting name to open its settings pane. The stay-awake row opens that rule in the Network Modes profile. Screen-lock rows report preference values. Device management and other macOS policies can enforce separate lock behaviour.
+
+The profile editor keeps **Save Profile** visible while you scroll and offers common timeouts alongside a custom value. In **Settings → General**, turn on **Launch at Login** if you want the app to start when you sign in.
+
+### Profile backups
+
+Use **Export Profiles…** in the **Profiles** tab to save a JSON backup with your editable profiles and the original Home snapshot. Use **Import Profiles…** to add profiles without applying them. Identical profiles are skipped. If a backup contains an edited copy of an existing profile, both versions are kept.
+
+An import keeps the original Home snapshot and capture date already stored on this Mac. If there is no existing profile library, the import restores the snapshot from the backup. Wi-Fi associations stay on this Mac and are excluded from profile exports.
+
+### Wi-Fi observations and suggestions
+
+In **Settings → Wi-Fi**, turn on **Enable Wi-Fi detection and suggestions** and allow Location Services. The app records the access point you join. Choose **Scan Nearby** to record other visible access points. Select an entry to see its SSID, BSSID, available radio and beacon details, and when the Mac last saw or joined it.
+
+Entries use the access point address (BSSID). Access points with the same SSID appear separately, including separate radios in a mesh network. Choose **Suggested profile** to assign or remove a profile. With detection enabled, a verified profile switch also remembers the profile for the access point this Mac stayed connected to during the switch. One profile can be assigned to many access points. Older associations saved by name remain visible so you can assign their profiles to specific access points.
+
+Turn on **Record observation locations** to request a location fix when the Mac joins or scans for networks and when a profile switch succeeds. The map shows where the Mac observed the access point, with the time of the fix and estimated accuracy. You can remove the location or the whole observation from its details. Apple Maps can fetch map tiles while you view a saved location.
+
+On an access point without an association, the menu offers a profile that meets the Public preset's protection requirements if one is available. Choose **Suggest: [profile]** to apply it. The usual confirmation and administrator request still apply. All profile switches require user action.
+
+Turn on **Remind me to use Public on unfamiliar Wi-Fi** and allow notifications to get an **Apply Public Settings** action when you join a new access point. The app checks the access point and profile again before applying the settings.
+
 ## Profile settings
 
 | Setting | Public preset | Home |
@@ -96,7 +121,7 @@ Blocking incoming connections blocks other devices connecting **into this Mac**,
 
 This app does not provide a VPN or encrypt an open Wi-Fi network. FileVault status is shown but not changed. iPhone Mirroring, device management and other macOS policies can enforce screen locking independently. A read-back of preference values does not override those policies.
 
-Your original Home snapshot and profiles are stored at `~/Library/Application Support/NetworkModes/profiles.json`. Back up that file before deleting the app's support folder. It contains local preferences, not Wi-Fi passwords. It is never included in app releases or this repository.
+Your original Home snapshot, profiles and remembered Wi-Fi associations are stored at `~/Library/Application Support/NetworkModes/profiles.json`. Wi-Fi observations and their optional locations are saved separately at `~/Library/Application Support/NetworkModes/networks.json`. Export your profiles before deleting the app's support folder. Profile exports include profiles and the original Home snapshot. The local files are never included in app releases or this repository.
 
 ## Local development
 
@@ -107,9 +132,12 @@ make ci             # Lint, tests, core coverage check, app bundle
 make run            # Build and launch the menu bar app
 make install        # Install in ~/Applications and launch
 make release        # Create dist/NetworkModes-macos.zip
+make notarize       # Sign, notarise and package into dist/notarised/
 ```
 
 The project Run action uses `script/build_and_run.sh`. The script also supports `--build-only`, `--verify`, `--logs`, `--telemetry` and `--debug`.
+
+Set `NETWORK_MODES_SIGNING_IDENTITY` to a **Developer ID Application** identity and `NETWORK_MODES_NOTARY_PROFILE` to a Notary Service Keychain profile for `make notarize`. The target also accepts the `APPLE_ID`, `DEVELOPER_TEAM_ID` and `APPLE_NOTARIZATION` environment credentials. It staples Apple's ticket to the app and checks Gatekeeper before creating the ZIP.
 
 The `network-modes` command-line companion supports read-only `status` and first-use `capture-home`. The capture command refuses to replace an existing snapshot.
 
@@ -119,7 +147,8 @@ The `network-modes` command-line companion supports read-only `status` and first
 - The core includes profile persistence, settings validation, system-state parsing, command construction and the mode applier. Thin SwiftUI views and the command-line entry point are outside that coverage scope and need live UI checks.
 - SonarQube Cloud uses project key `stephenlclarke_NetworkModes`, organisation `stephenlclarke`, and the same generic coverage report. CI requires the repository's `SONAR_TOKEN` secret.
 - Every authoritative scan uses the full Git commit SHA as `sonar.projectVersion`. The project uses **Previous version** for new code.
-- Tags matching `v*` build a release archive and publish a GitHub release. Manual Release runs only upload an artifact.
+- Commit messages use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). A feature calls for a minor version bump, a fix-only release for a patch bump, and a breaking change for a major bump.
+- The read-only Release checks workflow tests and builds each `v*` tag and checks the bundle version. Publish the ZIP from `make notarize` after the checks pass.
 
 ## Licence
 
