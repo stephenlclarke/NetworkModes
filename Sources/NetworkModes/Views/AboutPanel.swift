@@ -26,7 +26,8 @@ private struct AboutDetails: View {
         let bundle = Bundle.main
         let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unavailable"
         let commit = bundle.object(forInfoDictionaryKey: "NetworkModesCommit") as? String ?? "Unavailable"
-        let releaseDate = bundle.object(forInfoDictionaryKey: "NetworkModesReleaseDate") as? String ?? "Unreleased"
+        let releaseDate = bundle.object(forInfoDictionaryKey: "NetworkModesReleaseDate") as? String
+        let buildDate = bundle.object(forInfoDictionaryKey: "NetworkModesBuildDate") as? String
 
         VStack(spacing: 12) {
             Image(nsImage: NSApp.applicationIconImage)
@@ -44,8 +45,8 @@ private struct AboutDetails: View {
                     .textSelection(.enabled)
             }
             VStack(spacing: 4) {
-                Text("Release date").foregroundStyle(.secondary)
-                Text(releaseDate)
+                Text(releaseDate == nil ? "Build date" : "Release date").foregroundStyle(.secondary)
+                Text(releaseDate ?? buildDate ?? "Unavailable")
             }
         }
         .frame(width: 420, height: 300)

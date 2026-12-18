@@ -18,9 +18,10 @@ usage() {
 build_bundle() {
     cd "$ROOT_DIR"
     swift build -c "$CONFIGURATION"
-    local bin_dir iconset commit release_date
+    local bin_dir iconset commit build_date
     bin_dir="$(swift build -c "$CONFIGURATION" --show-bin-path)"
     commit="$(git rev-parse HEAD 2>/dev/null || printf 'Unavailable')"
+    build_date="$(date -u +%F)"
     mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
     cp "$bin_dir/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
     iconset="$ROOT_DIR/.build/AppIcon.iconset"
@@ -51,9 +52,9 @@ build_bundle() {
 </dict></plist>
 PLIST
     /usr/libexec/PlistBuddy -c "Add :NetworkModesCommit string $commit" "$APP_BUNDLE/Contents/Info.plist"
+    /usr/libexec/PlistBuddy -c "Add :NetworkModesBuildDate string $build_date" "$APP_BUNDLE/Contents/Info.plist"
     if [[ "${GITHUB_REF_TYPE:-}" == tag ]]; then
-        release_date="$(date -u +%F)"
-        /usr/libexec/PlistBuddy -c "Add :NetworkModesReleaseDate string $release_date" "$APP_BUNDLE/Contents/Info.plist"
+        /usr/libexec/PlistBuddy -c "Add :NetworkModesReleaseDate string $build_date" "$APP_BUNDLE/Contents/Info.plist"
     fi
     codesign --force --sign - "$APP_BUNDLE"
 }
