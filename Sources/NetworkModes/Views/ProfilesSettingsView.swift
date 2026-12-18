@@ -58,7 +58,9 @@ struct ProfilesSettingsView: View {
                 Button { showSwitcher.toggle() } label: {
                     Label("Switch Profile", systemImage: "shield")
                 }
-                .popover(isPresented: $showSwitcher) { ModeMenuView(store: store) }
+                .popover(isPresented: $showSwitcher) {
+                    ModeMenuView(store: store) { showSwitcher = false }
+                }
             }
         }
     }

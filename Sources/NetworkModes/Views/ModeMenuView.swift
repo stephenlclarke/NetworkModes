@@ -4,6 +4,7 @@ import NetworkModesCore
 
 struct ModeMenuView: View {
     @Bindable var store: ProfileStore
+    var dismissMenu: () -> Void = {}
     @State private var pending: SecurityProfile?
 
     var body: some View {
@@ -49,7 +50,12 @@ struct ModeMenuView: View {
             Divider()
             HStack {
                 Button("About") { AboutPanel.show() }
-                SettingsLink { Label("Settings...", systemImage: "gearshape") }
+                Button {
+                    dismissMenu()
+                    SettingsWindow.show(store: store)
+                } label: {
+                    Label("Settings...", systemImage: "gearshape")
+                }
                 Spacer()
                 Button("Refresh") { Task { await store.refresh() } }.disabled(store.isBusy)
                 Button("Quit") { NSApplication.shared.terminate(nil) }

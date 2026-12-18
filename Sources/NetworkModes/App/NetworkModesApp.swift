@@ -4,29 +4,22 @@ import SwiftUI
 @main
 struct NetworkModesApp: App {
     @NSApplicationDelegateAdaptor(NetworkModesDelegate.self) private var delegate
-    @State private var store = ProfileStore()
-
     var body: some Scene {
         MenuBarExtra {
-            ModeMenuView(store: store)
+            ModeMenuView(store: delegate.store)
         } label: {
-            ModeStatusLabel(store: store)
+            ModeStatusLabel(store: delegate.store)
         }
         .menuBarExtraStyle(.window)
-
-        Settings {
-            ProfilesSettingsView(store: store)
-                .frame(minWidth: 780, minHeight: 600)
-        }
     }
 }
 
 @MainActor
 final class NetworkModesDelegate: NSObject, NSApplicationDelegate {
-    static var showSettings: (() -> Void)?
+    let store = ProfileStore()
 
     func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
-        Self.showSettings?()
+        SettingsWindow.show(store: store)
         return true
     }
 }
