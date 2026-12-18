@@ -10,6 +10,17 @@ struct ProfileIconView: View {
     var size: CGFloat = 24
     var symbolSize: CGFloat = 19.5
 
+    private var characterFont: Font {
+        let scalars = icon.character.unicodeScalars
+        let emoji = !scalars.contains("\u{FE0E}") && scalars.contains {
+            $0.properties.isEmojiPresentation || $0 == "\u{FE0F}" || $0 == "\u{20E3}"
+        }
+        if emoji {
+            return .custom("Apple Color Emoji", size: size * 1.15)
+        }
+        return icon.font == "System" ? .system(size: size) : .custom(icon.font, size: size)
+    }
+
     var body: some View {
         Group {
             if icon.style == .symbol {
@@ -17,7 +28,7 @@ struct ProfileIconView: View {
                     .font(.system(size: symbolSize))
             } else {
                 Text(icon.character)
-                    .font(icon.font == "System" ? .system(size: size) : .custom(icon.font, size: size))
+                    .font(characterFont)
             }
         }
         .foregroundStyle(icon.colour.swiftUIColor)
