@@ -31,7 +31,9 @@ struct ProfileIconView: View {
     var body: some View {
         Group {
             if icon.style == .symbol {
-                Image(systemName: icon.symbol).renderingMode(.original)
+                Image(systemName: icon.symbol)
+                    .renderingMode(.template)
+                    .symbolRenderingMode(.monochrome)
                     .font(.system(size: symbolSize))
             } else {
                 Text(icon.character)
