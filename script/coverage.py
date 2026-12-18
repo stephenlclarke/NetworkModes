@@ -12,7 +12,9 @@ def main() -> None:
     output = root / "coverage"
     output.mkdir(exist_ok=True)
     bin_path = Path(subprocess.check_output(["swift", "build", "--show-bin-path"], cwd=root, text=True).strip())
-    test_binaries = list(bin_path.glob("*.xctest/Contents/MacOS/*"))
+    candidates = list(bin_path.glob("*.xctest/Contents/MacOS/*"))
+    candidates += list(bin_path.glob("*Tests.xctest")) + list(bin_path.glob("*Tests"))
+    test_binaries = list({path.resolve() for path in candidates if path.is_file()})
     if len(test_binaries) != 1:
         sys.exit("Run swift test --enable-code-coverage before generating coverage.")
     report = subprocess.check_output([

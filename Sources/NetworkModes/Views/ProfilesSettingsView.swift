@@ -8,6 +8,26 @@ struct ProfilesSettingsView: View {
     @State private var showSwitcher = false
 
     var body: some View {
+        VStack(spacing: 0) {
+            profileBrowser
+            Divider()
+            homeFooter
+        }
+        .onAppear { selected = selected ?? store.profiles.first?.id }
+        .confirmationDialog("Delete this profile?", isPresented: Binding(
+            get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }
+        )) {
+            if let id = deleteTarget {
+                Button("Delete Profile", role: .destructive) {
+                    store.delete(id)
+                    selected = store.profiles.first?.id
+                    deleteTarget = nil
+                }
+            }
+        } message: { Text("This removes the saved profile. It does not change your current Mac settings.") }
+    }
+
+    private var profileBrowser: some View {
         NavigationSplitView {
             List(store.profiles, selection: $selected) { profile in
                 Label { Text(profile.name) } icon: { ProfileIconView(icon: profile.icon) }
@@ -38,26 +58,19 @@ struct ProfilesSettingsView: View {
                 .popover(isPresented: $showSwitcher) { ModeMenuView(store: store) }
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            HStack {
-                Text("The original Home snapshot is kept separately.").font(.caption).foregroundStyle(.secondary)
-                Spacer()
-                Button("Recover Original Home") { selected = store.recoverHome()?.id }
-                    .disabled(store.library == nil)
-            }.padding(12)
+    }
+
+    private var homeFooter: some View {
+        HStack(spacing: 12) {
+            Text("Original Home settings are preserved.")
+                .font(.caption).foregroundStyle(.secondary)
+                .lineLimit(1).truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button("Recover Original Home") { selected = store.recoverHome()?.id }
+                .disabled(store.library == nil).fixedSize()
         }
-        .onAppear { selected = selected ?? store.profiles.first?.id }
-        .confirmationDialog("Delete this profile?", isPresented: Binding(
-            get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }
-        )) {
-            if let id = deleteTarget {
-                Button("Delete Profile", role: .destructive) {
-                    store.delete(id)
-                    selected = store.profiles.first?.id
-                    deleteTarget = nil
-                }
-            }
-        } message: { Text("This removes the saved profile. It does not change your current Mac settings.") }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .background(.bar)
     }
 
     private func addProfile() {

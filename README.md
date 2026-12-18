@@ -2,24 +2,32 @@
 
 # Network Modes
 
-<p align="center">
-  <img src="Assets/NetworkModesIcon.png" alt="Network Modes app icon" width="160">
+<p>
+  <img align="left" hspace="20" src="Assets/NetworkModesIcon.png" width="200" alt="Network Modes icon: a cyan shield with a home and Wi-Fi mark" />
+  <a href="https://github.com/stephenlclarke/NetworkModes/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/stephenlclarke/NetworkModes/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://github.com/stephenlclarke/NetworkModes/actions/workflows/release.yml?query=branch%3Amain"><img alt="Release" src="https://github.com/stephenlclarke/NetworkModes/actions/workflows/release.yml/badge.svg" /></a>
+  <a href="https://github.com/stephenlclarke/NetworkModes/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/stephenlclarke/NetworkModes" /></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-blue.svg" /></a>
 </p>
 
-[![CI](https://github.com/stephenlclarke/NetworkModes/actions/workflows/ci.yml/badge.svg)](https://github.com/stephenlclarke/NetworkModes/actions/workflows/ci.yml)
-[![Release](https://github.com/stephenlclarke/NetworkModes/actions/workflows/release.yml/badge.svg)](https://github.com/stephenlclarke/NetworkModes/actions/workflows/release.yml)
-[![Latest Release](https://img.shields.io/github/v/release/stephenlclarke/NetworkModes)](https://github.com/stephenlclarke/NetworkModes/releases/latest)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes)
-[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&metric=bugs)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes)
-[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&metric=coverage)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes)
-[![Duplicated Lines](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes)
-[![Reliability](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes)
-[![Security](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes)
-[![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes)
-[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes)
-[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![macOS](https://img.shields.io/badge/macOS-14%2B-blue)](https://www.apple.com/macos/)
+<p>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes"><img alt="Quality Gate Status" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&amp;metric=alert_status" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes"><img alt="Coverage" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&amp;metric=coverage" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes"><img alt="Bugs" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&amp;metric=bugs" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes"><img alt="Code Smells" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&amp;metric=code_smells" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes"><img alt="Security Rating" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&amp;metric=security_rating" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes"><img alt="Maintainability Rating" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&amp;metric=sqale_rating" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes"><img alt="Duplicated Lines" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&amp;metric=duplicated_lines_density" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes"><img alt="Lines of Code" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&amp;metric=ncloc" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes"><img alt="Reliability Rating" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&amp;metric=reliability_rating" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes"><img alt="Vulnerabilities" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&amp;metric=vulnerabilities" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_NetworkModes"><img alt="Technical Debt" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_NetworkModes&amp;metric=sqale_index" /></a>
+</p>
+
+<p>
+  <img alt="Repo Visitors" src="https://visitor-badge.laobi.icu/badge?page_id=stephenlclarke.NetworkModes" />
+</p>
+<br clear="left" />
 
 A native macOS menu bar app for switching between saved security profiles. Use Public on an untrusted network, then restore your own Home settings when you return to a trusted network.
 
@@ -107,10 +115,6 @@ The `network-modes` command-line companion supports read-only `status` and first
 - SonarQube Cloud uses project key `stephenlclarke_NetworkModes`, organisation `stephenlclarke`, and the same generic coverage report. CI requires the repository's `SONAR_TOKEN` secret.
 - Every authoritative scan uses the full Git commit SHA as `sonar.projectVersion`. The project uses **Previous version** for new code.
 - Tags matching `v*` build a release archive and publish a GitHub release. Manual Release runs only upload an artifact.
-
-## Artwork
-
-The app and README share the same icon. The built-in image generation tool created the original artwork. The [icon notes](Assets/ICON.md) record its prompt and transparent-background edit. Resizing to macOS icon sizes is part of the build.
 
 ## Licence
 

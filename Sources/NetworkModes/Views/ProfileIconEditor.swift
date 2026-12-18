@@ -40,14 +40,11 @@ struct ProfileIconEditor: View {
                 Text("Use any installed font, including icon fonts. Emoji keep their native colours; the colour below applies to monochrome glyphs and system symbols.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            ColorPicker("Icon colour", selection: Binding(
-                get: { icon.colour.swiftUIColor },
-                set: { value in
-                    if let rgb = NSColor(value).usingColorSpace(.sRGB) {
-                        icon.colour = IconColour(red: rgb.redComponent, green: rgb.greenComponent, blue: rgb.blueComponent)
-                    }
-                }
-            ), supportsOpacity: false)
+            HStack {
+                Text("Icon colour")
+                Spacer()
+                NativeIconColourWell(colour: $icon.colour).frame(width: 52, height: 26)
+            }
         }
     }
 }
