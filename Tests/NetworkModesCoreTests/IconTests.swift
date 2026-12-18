@@ -33,6 +33,20 @@ final class IconTests: XCTestCase {
         }
     }
 
+    func testOlderTwoCharacterIconsKeepTheFirstGlyph() throws {
+        for character in ["🏴‍☠️★", " 🏴‍☠️"] {
+            let icon = ProfileIcon(style: .character, character: character, font: "Menlo", colour: .blue)
+            let profile = SecurityProfile(name: "Travel", settings: .publicMode, icon: icon)
+            let data = try JSONEncoder().encode(profile)
+            let restored = try JSONDecoder().decode(SecurityProfile.self, from: data).validated()
+
+            XCTAssertEqual(restored.icon.character, "🏴‍☠️")
+            XCTAssertEqual(restored.icon.font, icon.font)
+            XCTAssertEqual(restored.icon.colour, icon.colour)
+            XCTAssertEqual(restored.settings, profile.settings)
+        }
+    }
+
     func testInvalidGlyphsAndColourValuesAreRejected() {
         var icon = ProfileIcon()
         for character in ["", "  ", "◆★", "🏴‍☠️🏠", "three", "\n", "\u{0}", "\u{7F}"] {
