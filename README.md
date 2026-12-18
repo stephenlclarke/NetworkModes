@@ -4,9 +4,10 @@
 
 <p>
   <img align="left" hspace="20" src="Assets/NetworkModesIcon.png" width="200" alt="Network Modes icon: a cyan shield with a home and Wi-Fi mark" />
-  <a href="https://github.com/stephenlclarke/NetworkModes/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/stephenlclarke/NetworkModes/actions/workflows/ci.yml/badge.svg" /></a>
-  <a href="https://github.com/stephenlclarke/NetworkModes/actions/workflows/release.yml?query=branch%3Amain"><img alt="Release" src="https://github.com/stephenlclarke/NetworkModes/actions/workflows/release.yml/badge.svg" /></a>
+  <a href="https://github.com/stephenlclarke/NetworkModes/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/stephenlclarke/NetworkModes/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/stephenlclarke/NetworkModes/actions/workflows/release.yml"><img alt="Release" src="https://github.com/stephenlclarke/NetworkModes/actions/workflows/release.yml/badge.svg" /></a>
   <a href="https://github.com/stephenlclarke/NetworkModes/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/stephenlclarke/NetworkModes" /></a>
+  <a href="#install"><img alt="Platform: macOS 14 or later" src="https://img.shields.io/badge/platform-macOS%2014%2B-lightgrey?logo=apple" /></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-blue.svg" /></a>
 </p>
 
