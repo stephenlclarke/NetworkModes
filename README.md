@@ -72,9 +72,7 @@ An administrator request appears when required. The app uses existing authorised
 
 Choose **About** from the menu bar to see the app icon, contact email, version, source commit and release date. Local builds show the build date.
 
-Closing the menu bar panel also dismisses any other open Network Modes windows.
-
-Choose **Settings…** or **About** to dismiss the menu bar panel and bring the chosen window forward.
+The menu bar checkmark shows the active profile. Open **Status** for the live firewall and FileVault settings. Choose **Settings…** or press **⌘,** when Network Modes has focus. Settings and About stay open until you close them.
 
 ## Profile settings
 

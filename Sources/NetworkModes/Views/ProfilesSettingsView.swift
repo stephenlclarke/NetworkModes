@@ -5,7 +5,6 @@ struct ProfilesSettingsView: View {
     @Bindable var store: ProfileStore
     @State private var selected: UUID?
     @State private var deleteTarget: UUID?
-    @State private var showSwitcher = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -51,19 +50,6 @@ struct ProfilesSettingsView: View {
             } else {
                 ContentUnavailableView("Choose a profile", systemImage: "shield",
                                        description: Text("Create profiles for home, public Wi-Fi, work, or travel."))
-            }
-        }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showSwitcher.toggle() } label: {
-                    Label("Switch Profile", systemImage: "shield")
-                }
-                .popover(isPresented: $showSwitcher) {
-                    ModeMenuView(store: store) { show in
-                        showSwitcher = false
-                        show()
-                    }
-                }
             }
         }
     }

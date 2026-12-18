@@ -18,6 +18,10 @@ final class NetworkModesDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_: Notification) {
         menu = StatusMenuController(store: store)
+        if !UserDefaults.standard.bool(forKey: "hasShownSettings") {
+            UserDefaults.standard.set(true, forKey: "hasShownSettings")
+            SettingsWindow.show(store: store)
+        }
     }
 
     func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {

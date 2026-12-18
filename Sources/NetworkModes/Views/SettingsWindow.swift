@@ -9,7 +9,7 @@ enum SettingsWindow {
         if window == nil {
             let settings = NSWindow(
                 contentRect: NSRect(x: 0, y: 0, width: 900, height: 680),
-                styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                styleMask: [.titled, .closable, .resizable],
                 backing: .buffered, defer: false
             )
             settings.title = "Network Modes Settings"
@@ -17,12 +17,12 @@ enum SettingsWindow {
             settings.isMovableByWindowBackground = true
             settings.contentView = NSHostingView(rootView: ProfilesSettingsView(store: store))
             settings.contentMinSize = NSSize(width: 780, height: 600)
+            settings.standardWindowButton(.zoomButton)?.isEnabled = false
             settings.center()
             window = settings
         }
 
         NSApp.activate(ignoringOtherApps: true)
-        window?.deminiaturize(nil)
         window?.makeKeyAndOrderFront(nil)
         window?.orderFrontRegardless()
     }
