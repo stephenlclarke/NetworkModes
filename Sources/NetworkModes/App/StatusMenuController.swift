@@ -11,11 +11,13 @@ final class StatusMenuController: NSObject, NSPopoverDelegate {
         super.init()
         popover.behavior = .transient
         popover.delegate = self
-        popover.contentViewController = NSHostingController(
-            rootView: ModeMenuView(store: store) { [weak self] show in
+        let host = NSHostingController(
+            rootView: ModeMenuView(store: store, scrolls: true) { [weak self] show in
                 self?.showAfterDismissal(show)
             }
         )
+        host.sizingOptions = []
+        popover.contentViewController = host
 
         if let button = item.button {
             let label = StatusLabelHost(rootView: ModeStatusLabel(store: store))
@@ -35,7 +37,11 @@ final class StatusMenuController: NSObject, NSPopoverDelegate {
         if popover.isShown {
             popover.performClose(nil)
         } else if let button = item.button {
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            // Keep the frame stable while status messages and profile rows change.
+            let availableHeight = button.window?.screen?.visibleFrame.height ?? 440
+            popover.contentSize = NSSize(width: 320, height: min(408, availableHeight - 32))
+            let bottomEdge: NSRectEdge = button.isFlipped ? .maxY : .minY
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: bottomEdge)
         }
     }
 

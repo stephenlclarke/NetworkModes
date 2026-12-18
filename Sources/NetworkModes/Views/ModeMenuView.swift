@@ -4,10 +4,37 @@ import NetworkModesCore
 
 struct ModeMenuView: View {
     @Bindable var store: ProfileStore
+    var scrolls = false
     var openWindow: (@escaping @MainActor () -> Void) -> Void
     @State private var pending: SecurityProfile?
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if scrolls {
+                ScrollView {
+                    details
+                }
+                .defaultScrollAnchor(.top)
+            } else {
+                details
+            }
+            Divider()
+            actions
+        }
+        .padding(16).frame(width: 320)
+        .task { await store.refresh() }
+        .confirmationDialog("Apply \(pending?.name ?? "profile")?", isPresented: Binding(
+            get: { pending != nil }, set: { if !$0 { pending = nil } }
+        )) {
+            if let profile = pending {
+                Button("Apply \(profile.menuName)") { Task { await store.apply(profile) }; pending = nil }
+            }
+        } message: {
+            Text("This profile may allow incoming connections or keep the Mac unlocked. Apply it only on a network you trust.")
+        }
+    }
+
+    private var details: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 ProfileIconView(icon: store.displayIcon, size: 36)
@@ -47,30 +74,22 @@ struct ModeMenuView: View {
             }
             if let result = store.lastResult { Text(result).font(.caption).foregroundStyle(.secondary) }
             if let error = store.errorMessage { Text(error).font(.caption).foregroundStyle(.red).textSelection(.enabled) }
-            Divider()
-            HStack {
-                Button("About") { openWindow { AboutPanel.show() } }
-                Button {
-                    openWindow { SettingsWindow.show(store: store) }
-                } label: {
-                    Label("Settings…", systemImage: "gearshape")
-                }
-                Spacer()
-                Button("Refresh") { Task { await store.refresh() } }.disabled(store.isBusy)
-                Button("Quit") { NSApplication.shared.terminate(nil) }
-            }.font(.callout)
         }
-        .padding(16).frame(width: 320)
-        .task { await store.refresh() }
-        .confirmationDialog("Apply \(pending?.name ?? "profile")?", isPresented: Binding(
-            get: { pending != nil }, set: { if !$0 { pending = nil } }
-        )) {
-            if let profile = pending {
-                Button("Apply \(profile.menuName)") { Task { await store.apply(profile) }; pending = nil }
+    }
+
+    private var actions: some View {
+        HStack {
+            Button("About") { openWindow { AboutPanel.show() } }
+            Button {
+                openWindow { SettingsWindow.show(store: store) }
+            } label: {
+                Label("Settings…", systemImage: "gearshape")
             }
-        } message: {
-            Text("This profile may allow incoming connections or keep the Mac unlocked. Apply it only on a network you trust.")
+            Spacer()
+            Button("Refresh") { Task { await store.refresh() } }.disabled(store.isBusy)
+            Button("Quit") { NSApplication.shared.terminate(nil) }
         }
+        .font(.callout)
     }
 
     private func status(_ title: String, _ value: String) -> some View {
