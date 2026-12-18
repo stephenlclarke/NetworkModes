@@ -7,12 +7,13 @@ extension IconColour {
 
 struct ProfileIconView: View {
     let icon: ProfileIcon
-    var size: CGFloat = 16
+    var size: CGFloat = 24
 
     var body: some View {
         Group {
             if icon.style == .symbol {
                 Image(systemName: icon.symbol).renderingMode(.original)
+                    .font(.system(size: size))
             } else {
                 Text(icon.character)
                     .font(icon.font == "System" ? .system(size: size) : .custom(icon.font, size: size))

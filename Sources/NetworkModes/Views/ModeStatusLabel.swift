@@ -7,7 +7,7 @@ struct ModeStatusLabel: View {
     @AppStorage("hasShownSettings") private var hasShownSettings = false
 
     var body: some View {
-        ProfileIconView(icon: store.displayIcon, size: 14)
+        ProfileIconView(icon: store.displayIcon, size: 21)
             .accessibilityLabel("Network Modes")
             .help("Network Modes: \(store.statusTitle)")
             .task {

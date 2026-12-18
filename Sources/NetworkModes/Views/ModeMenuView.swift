@@ -9,7 +9,7 @@ struct ModeMenuView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                ProfileIconView(icon: store.displayIcon, size: 24)
+                ProfileIconView(icon: store.displayIcon, size: 36)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Network Modes").font(.headline)
                     Text(store.statusTitle).font(.subheadline).foregroundStyle(.secondary)

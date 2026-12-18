@@ -12,7 +12,7 @@ struct ProfileIconEditor: View {
             HStack {
                 Text("Preview")
                 Spacer()
-                ProfileIconView(icon: icon, size: 24).frame(width: 42, height: 32)
+                ProfileIconView(icon: icon, size: 36).frame(minWidth: 63, minHeight: 48)
             }
             Picker("Icon type", selection: $icon.style) {
                 Text("System symbol").tag(ProfileIcon.Style.symbol)
