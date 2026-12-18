@@ -30,7 +30,10 @@ struct ProfilesSettingsView: View {
     private var profileBrowser: some View {
         NavigationSplitView {
             List(store.profiles, selection: $selected) { profile in
-                Label { Text(profile.name) } icon: { ProfileIconView(icon: profile.icon) }
+                HStack(spacing: 8) {
+                    ProfileIconView(icon: profile.icon).frame(minWidth: 26)
+                    Text(profile.name)
+                }
                     .tag(profile.id)
             }
             .navigationTitle("Profiles")
