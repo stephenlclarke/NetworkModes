@@ -5,17 +5,24 @@ extension IconColour {
     var swiftUIColor: Color { Color(red: red, green: green, blue: blue) }
 }
 
+extension ProfileIcon {
+    var usesNativeEmojiColour: Bool {
+        style == .character && character.contains { grapheme in
+            let scalars = grapheme.unicodeScalars
+            return !scalars.contains("\u{FE0E}") && scalars.contains {
+                $0.properties.isEmojiPresentation || $0 == "\u{FE0F}" || $0 == "\u{20E3}"
+            }
+        }
+    }
+}
+
 struct ProfileIconView: View {
     let icon: ProfileIcon
     var size: CGFloat = 24
     var symbolSize: CGFloat = 19.5
 
     private var characterFont: Font {
-        let scalars = icon.character.unicodeScalars
-        let emoji = !scalars.contains("\u{FE0E}") && scalars.contains {
-            $0.properties.isEmojiPresentation || $0 == "\u{FE0F}" || $0 == "\u{20E3}"
-        }
-        if emoji {
+        if icon.usesNativeEmojiColour {
             return .custom("Apple Color Emoji", size: size * 1.15)
         }
         return icon.font == "System" ? .system(size: size) : .custom(icon.font, size: size)

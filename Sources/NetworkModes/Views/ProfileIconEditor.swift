@@ -37,7 +37,7 @@ struct ProfileIconEditor: View {
                 Picker("Font", selection: $icon.font) {
                     ForEach(fonts, id: \.self) { name in Text(name).tag(name) }
                 }
-                Text("Use any installed font, including icon fonts. Emoji keep their native colours; the colour below applies to monochrome glyphs and system symbols.")
+                Text("Use any installed font, including icon fonts. Emoji use their native colours.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             HStack {
@@ -45,6 +45,7 @@ struct ProfileIconEditor: View {
                 Spacer()
                 NativeIconColourWell(colour: $icon.colour).frame(width: 52, height: 26)
             }
+            .disabled(icon.usesNativeEmojiColour)
         }
     }
 }

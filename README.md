@@ -66,7 +66,7 @@ make install
 4. Open **Settings** to add profiles for work, travel or other needs. Saving a profile does not apply it.
 5. Use **Recover Original Home** to create a profile from the untouched original snapshot.
 
-Under **Icon**, choose **Emoji or font glyph**, enter a character, or open **Emoji & Symbols**. The Font selector lists the installed font families. Colour emoji retain their native colours; the icon colour applies to monochrome glyphs and system symbols.
+Under **Icon**, choose **Emoji or font glyph**, enter a character, or open **Emoji & Symbols**. The Font selector lists the installed font families. The colour picker is disabled for emoji because they use their native colours. It remains available for font glyphs and system symbols.
 
 An administrator request appears when required. The app uses existing authorised `sudo` access if available; otherwise macOS asks for an administrator password. The app does not store passwords or install a privileged background helper.
 
