@@ -16,8 +16,9 @@ enum AboutPanel {
     }()
 
     static func show() {
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
     }
 }
 

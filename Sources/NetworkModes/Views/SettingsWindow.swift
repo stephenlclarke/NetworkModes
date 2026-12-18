@@ -14,14 +14,16 @@ enum SettingsWindow {
             )
             settings.title = "Network Modes Settings"
             settings.isReleasedWhenClosed = false
+            settings.isMovableByWindowBackground = true
             settings.contentView = NSHostingView(rootView: ProfilesSettingsView(store: store))
             settings.contentMinSize = NSSize(width: 780, height: 600)
             settings.center()
             window = settings
         }
 
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
         window?.deminiaturize(nil)
         window?.makeKeyAndOrderFront(nil)
+        window?.orderFrontRegardless()
     }
 }

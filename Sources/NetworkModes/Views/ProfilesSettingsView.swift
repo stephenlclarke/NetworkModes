@@ -59,7 +59,10 @@ struct ProfilesSettingsView: View {
                     Label("Switch Profile", systemImage: "shield")
                 }
                 .popover(isPresented: $showSwitcher) {
-                    ModeMenuView(store: store) { showSwitcher = false }
+                    ModeMenuView(store: store) { show in
+                        showSwitcher = false
+                        show()
+                    }
                 }
             }
         }

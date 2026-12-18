@@ -4,7 +4,7 @@ import NetworkModesCore
 
 struct ModeMenuView: View {
     @Bindable var store: ProfileStore
-    var dismissMenu: () -> Void = {}
+    var openWindow: (@escaping @MainActor () -> Void) -> Void
     @State private var pending: SecurityProfile?
 
     var body: some View {
@@ -49,12 +49,11 @@ struct ModeMenuView: View {
             if let error = store.errorMessage { Text(error).font(.caption).foregroundStyle(.red).textSelection(.enabled) }
             Divider()
             HStack {
-                Button("About") { AboutPanel.show() }
+                Button("About") { openWindow { AboutPanel.show() } }
                 Button {
-                    dismissMenu()
-                    SettingsWindow.show(store: store)
+                    openWindow { SettingsWindow.show(store: store) }
                 } label: {
-                    Label("Settings...", systemImage: "gearshape")
+                    Label("Settings…", systemImage: "gearshape")
                 }
                 Spacer()
                 Button("Refresh") { Task { await store.refresh() } }.disabled(store.isBusy)

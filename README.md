@@ -74,6 +74,8 @@ Choose **About** from the menu bar to see the app icon, contact email, version, 
 
 Closing the menu bar panel also dismisses any other open Network Modes windows.
 
+Choose **Settings…** or **About** to dismiss the menu bar panel and bring the chosen window forward.
+
 ## Profile settings
 
 | Setting | Public preset | Home |
