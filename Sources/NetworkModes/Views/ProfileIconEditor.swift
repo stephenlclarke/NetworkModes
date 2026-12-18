@@ -14,11 +14,11 @@ struct ProfileIconEditor: View {
                 Spacer()
                 ProfileIconView(icon: icon, size: 36).frame(minWidth: 63, minHeight: 48)
             }
-            LabeledContent("Icon type") {
+            LabeledContent("Type") {
                 HStack(spacing: 8) {
                     Picker("Icon type", selection: $icon.style) {
                         Text("System symbol").tag(ProfileIcon.Style.symbol)
-                        Text("Emoji or font glyph").tag(ProfileIcon.Style.character)
+                        Text("Emoji or glyph").tag(ProfileIcon.Style.character)
                     }
                     .fixedSize()
                     if icon.style == .symbol {
@@ -33,6 +33,7 @@ struct ProfileIconEditor: View {
                         TextField("Emoji or glyph", text: $icon.character)
                             .focused($characterFocused)
                             .font(.system(size: 25))
+                            .textFieldStyle(.roundedBorder)
                             .multilineTextAlignment(.center)
                             .frame(width: 82)
                             .accessibilityLabel("Emoji or glyph")
@@ -41,30 +42,29 @@ struct ProfileIconEditor: View {
                                     icon.character = String(value.prefix(1))
                                 }
                             }
+                        Button {
+                            characterFocused = true
+                            DispatchQueue.main.async { NSApplication.shared.orderFrontCharacterPalette(nil) }
+                        } label: {
+                            Image(systemName: "face.smiling")
+                        }
+                        .accessibilityLabel("Emoji & Symbols")
+                        .help("Choose an emoji or symbol")
+                        .fixedSize()
                     }
-                    NativeIconColourWell(colour: $icon.colour)
-                        .frame(width: 52, height: 26)
-                        .disabled(icon.usesNativeEmojiColour)
-                        .opacity(icon.usesNativeEmojiColour ? 0.4 : 1)
-                        .help(icon.usesNativeEmojiColour ? "Emoji use their native colours." : "Choose an icon colour.")
+                    if !icon.usesNativeEmojiColour {
+                        NativeIconColourWell(colour: $icon.colour)
+                            .frame(width: 38, height: 24)
+                            .help("Choose an icon colour.")
+                    }
                 }
                 .labelsHidden()
                 .accessibilityElement(children: .contain)
             }
-            if icon.style == .character {
-                HStack {
-                    Text("Choose a character")
-                    Spacer()
-                    Button("Emoji & Symbols...") {
-                        characterFocused = true
-                        DispatchQueue.main.async { NSApplication.shared.orderFrontCharacterPalette(nil) }
-                    }
-                }
+            if icon.style == .character && !icon.usesNativeEmojiColour {
                 Picker("Font", selection: $icon.font) {
                     ForEach(fonts, id: \.self) { name in Text(name).tag(name) }
                 }
-                Text("Use any installed font, including icon fonts. Emoji use their native colours.")
-                    .font(.caption).foregroundStyle(.secondary)
             }
         }
     }
