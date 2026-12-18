@@ -24,11 +24,13 @@ public struct CommandPlan: Sendable {
     public init(settings: SecuritySettings) throws {
         let value = try settings.validated()
         let firewall = "/usr/libexec/ApplicationFirewall/socketfilterfw"
-        privileged = [
-            SystemCommand(firewall, ["--setglobalstate", "on"]),
-            SystemCommand(firewall, ["--setblockall", value.blockIncoming ? "on" : "off"]),
-            SystemCommand(firewall, ["--setstealthmode", value.stealthMode ? "on" : "off"]),
-            SystemCommand(firewall, ["--setglobalstate", value.firewallEnabled ? "on" : "off"]),
+        // Block-all is firewall state 2. Re-enabling state 1 afterwards would undo it.
+        var firewallCommands = [SystemCommand(firewall, ["--setblockall", value.blockIncoming ? "on" : "off"])]
+        if !value.blockIncoming {
+            firewallCommands.append(SystemCommand(firewall, ["--setglobalstate", value.firewallEnabled ? "on" : "off"]))
+        }
+        firewallCommands.append(SystemCommand(firewall, ["--setstealthmode", value.stealthMode ? "on" : "off"]))
+        privileged = firewallCommands + [
             SystemCommand("/usr/bin/pmset", ["-b", "displaysleep", String(value.batteryDisplayMinutes)]),
             SystemCommand("/usr/bin/pmset", ["-c", "displaysleep", String(value.powerDisplayMinutes)]),
         ]

@@ -45,4 +45,23 @@ final class CommandTests: XCTestCase {
         XCTAssertThrowsError(try CommandRunner().checked(SystemCommand("/bin/sh", ["-c", "printf 'failure\\n' >&2; exit 3"])))
         XCTAssertThrowsError(try CommandRunner().run(SystemCommand("/does/not/exist", [])))
     }
+
+    func testReapplyingPublicNeverDowngradesBlockAllState() throws {
+        for initial in [0, 1, 2] {
+            var state = initial
+            var hasBlocked = initial == 2
+            for command in try CommandPlan(settings: .publicMode).privileged {
+                switch command.arguments {
+                case ["--setblockall", "on"]: state = 2
+                case ["--setblockall", "off"]: state = state == 2 ? 1 : state
+                case ["--setglobalstate", "on"]: state = 1
+                case ["--setglobalstate", "off"]: state = 0
+                default: break
+                }
+                if hasBlocked { XCTAssertEqual(state, 2, "Public must keep block-all active throughout the change") }
+                hasBlocked = hasBlocked || state == 2
+            }
+            XCTAssertEqual(state, 2)
+        }
+    }
 }
