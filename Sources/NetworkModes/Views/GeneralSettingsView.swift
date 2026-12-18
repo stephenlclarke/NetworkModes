@@ -11,18 +11,13 @@ struct GeneralSettingsView: View {
         Form {
             Section("Startup") {
                 Toggle("Launch at Login", isOn: Binding(get: { status == .enabled }, set: setLaunchAtLogin))
-                    .disabled(status == .notFound || status == .requiresApproval)
+                    .disabled(status == .requiresApproval)
                 if status == .requiresApproval {
                     Text("Allow Network Modes in Login Items to launch it when you sign in.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
                     Button("Remove Login Item", role: .destructive) { setLaunchAtLogin(false) }
-                }
-                if status == .notFound {
-                    Text("Install Network Modes in Applications to use Launch at Login.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
                 if let errorMessage {
                     Text(errorMessage).font(.caption).foregroundStyle(.red)
