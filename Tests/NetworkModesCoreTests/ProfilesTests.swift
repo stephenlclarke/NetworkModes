@@ -72,4 +72,95 @@ final class ProfilesTests: XCTestCase {
         try JSONEncoder().encode(library).write(to: repository.url)
         XCTAssertThrowsError(try repository.load())
     }
+
+    func testImportAddsProfilesAndPreservesLocalSnapshotAndAssociations() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let repository = ProfileRepository(url: root.appendingPathComponent("local/profiles.json"))
+        let backup = root.appendingPathComponent("backup.json")
+        let network = WiFiNetwork(name: "Home", securityType: 7)
+
+        var home = SecuritySettings.publicMode
+        home.requirePassword = nil
+        home.passwordDelaySeconds = nil
+        var local = ProfileLibrary(home: home, capturedAt: Date(timeIntervalSince1970: 100))
+        let homeID = local.profiles[0].id
+        try local.associate(network, with: homeID)
+        try repository.save(local)
+
+        var archive = ProfileLibrary(home: .publicMode, capturedAt: Date(timeIntervalSince1970: 200))
+        // The same ID can have different settings in an earlier backup or another copy.
+        archive.profiles = [SecurityProfile(id: homeID, name: "Work", settings: .publicMode)]
+        try archive.associate(network, with: homeID)
+        try repository.exportProfiles(archive, to: backup)
+        let exported = try ProfileRepository(url: backup).load()
+        XCTAssertEqual(exported.originalHome, archive.originalHome)
+        XCTAssertTrue(exported.networkAssociations.isEmpty)
+
+        let imported = try repository.importProfiles(from: backup)
+        XCTAssertEqual(imported.added, 1)
+        XCTAssertEqual(imported.library.originalHome, home)
+        XCTAssertEqual(imported.library.capturedAt, local.capturedAt)
+        XCTAssertEqual(imported.library.associatedProfile(for: network)?.id, homeID)
+        XCTAssertEqual(imported.library.profiles.last?.name, "Work")
+        XCTAssertNotEqual(imported.library.profiles.last?.id, homeID)
+        XCTAssertEqual(try repository.importProfiles(from: backup).added, 0)
+        XCTAssertEqual(try repository.load(), imported.library)
+
+        XCTAssertThrowsError(try repository.exportProfiles(local, to: repository.url))
+        XCTAssertThrowsError(try repository.save(archive))
+        XCTAssertEqual(try repository.load(), imported.library)
+    }
+
+    func testImportRestoresLegacyBackupAndDoesNotReplaceUnreadableLibrary() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let backup = ProfileRepository(url: root.appendingPathComponent("backup.json"))
+        let library = ProfileLibrary(home: .publicMode)
+        try backup.save(library)
+        var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: backup.url)) as? [String: Any])
+        legacy.removeValue(forKey: "networkAssociations")
+        try JSONSerialization.data(withJSONObject: legacy).write(to: backup.url)
+
+        let destination = ProfileRepository(url: root.appendingPathComponent("restored.json"))
+        XCTAssertEqual(try destination.importProfiles(from: backup.url).library, library)
+        let broken = Data("Unreadable".utf8)
+        try broken.write(to: destination.url)
+        XCTAssertThrowsError(try destination.importProfiles(from: backup.url))
+        XCTAssertEqual(try Data(contentsOf: destination.url), broken)
+    }
+
+    func testNetworkSuggestionsFollowAssociationsAndHandleDeletion() throws {
+        var home = SecuritySettings.publicMode
+        home.blockIncoming = false
+        var library = ProfileLibrary(home: home)
+        let homeID = library.profiles[0].id
+        let publicID = library.profiles[1].id
+        let secure = WiFiNetwork(name: "Example", securityType: 7, bssid: "02:00:00:00:AA:01")
+        let other = WiFiNetwork(name: "Example", securityType: 7, bssid: "02:00:00:00:aa:02")
+        let third = WiFiNetwork(name: "Office", securityType: 4, bssid: "02:00:00:00:aa:03")
+        let legacy = WiFiNetwork(name: "Example", securityType: 7)
+        XCTAssertEqual(library.suggestedProfile(for: secure)?.id, publicID)
+        XCTAssertThrowsError(try library.associate(secure, with: UUID()))
+        try library.associate(legacy, with: homeID)
+        XCTAssertEqual(library.suggestedProfile(for: legacy)?.id, publicID)
+        XCTAssertNil(library.unfamiliarNetworkProfile(for: legacy))
+        XCTAssertEqual(library.unfamiliarNetworkProfile(for: secure)?.id, publicID)
+        XCTAssertEqual(library.suggestedProfile(for: secure)?.id, publicID)
+        try library.associate(secure, with: homeID)
+        try library.associate(third, with: homeID)
+        try library.associate(other, with: publicID)
+        XCTAssertEqual(library.suggestedProfile(for: secure)?.id, homeID)
+        XCTAssertNil(library.unfamiliarNetworkProfile(for: secure))
+        XCTAssertEqual(library.suggestedProfile(for: other)?.id, publicID)
+        XCTAssertEqual(library.suggestedProfile(for: third)?.id, homeID)
+        XCTAssertEqual(secure.bssid, "02:00:00:00:aa:01")
+        try library.associate(secure, with: nil)
+        XCTAssertNil(library.associatedProfile(for: secure))
+        try library.associate(secure, with: homeID)
+        try library.delete(homeID)
+        XCTAssertEqual(library.networkAssociations.map(\.network), [other])
+        try library.delete(publicID)
+        XCTAssertNil(library.suggestedProfile(for: other))
+    }
 }

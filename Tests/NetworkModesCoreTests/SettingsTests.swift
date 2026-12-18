@@ -63,6 +63,26 @@ final class SettingsTests: XCTestCase {
         XCTAssertFalse(home.matches(onPower, onPower: true))
     }
 
+    func testSwitchResultShowsMatchesDifferencesAndMissingReadback() {
+        var profile = SecuritySettings.publicMode
+        profile.powerRuleEnabled = true
+        profile.requirePassword = nil
+        var actual = profile
+        actual.blockIncoming = false
+        actual.screenSaverSeconds = 0
+        actual.passwordDelaySeconds = 35
+        let live = LiveSettings(settings: actual, onPower: true, fileVaultOn: false)
+        let rows = profile.results(comparedWith: live)
+        XCTAssertEqual(rows.count, 9)
+        XCTAssertEqual(rows.filter { $0.status == "Differs" }.map(\.name),
+                       ["Block incoming connections", "Password delay"])
+        XCTAssertEqual(rows.first { $0.name == "Screen saver" },
+                       SettingResult(setting: .screenSaver, expected: "Never", actual: "Never"))
+        XCTAssertEqual(rows.first { $0.name == "Require password" }?.expected, "macOS default")
+        XCTAssertEqual(rows.first { $0.name == "Password delay" }?.actual, "35 s")
+        XCTAssertTrue(profile.results(comparedWith: nil).allSatisfy { $0.actual == nil && $0.status == "Unverified" })
+    }
+
     func testErrorDescriptionsAreActionable() {
         let errors: [ModeError] = [.invalidSettings, .invalidName, .missingProfile, .noHomeSnapshot,
                                   .unreadableSetting("test"), .commandFailed("test failure")]

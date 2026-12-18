@@ -5,13 +5,23 @@ private final class RecordingRunner: SystemCommandRunning, @unchecked Sendable {
     private let lock = NSLock()
     private var recorded: [SystemCommand] = []
     let failure: @Sendable (SystemCommand) -> Bool
+    let missingDelete: Bool
 
-    init(failure: @escaping @Sendable (SystemCommand) -> Bool = { _ in false }) { self.failure = failure }
+    init(missingDelete: Bool = false, failure: @escaping @Sendable (SystemCommand) -> Bool = { _ in false }) {
+        self.missingDelete = missingDelete
+        self.failure = failure
+    }
 
     var commands: [SystemCommand] { lock.withLock { recorded } }
 
     func run(_ command: SystemCommand) throws -> CommandResult {
         lock.withLock { recorded.append(command) }
+        if missingDelete && command.arguments.first == "delete" {
+            return CommandResult(status: 1, output: """
+            Error: Could not find key '\(command.arguments[2])' in domain '\(command.arguments[1])'.
+            Defaults have not been changed.
+            """)
+        }
         return CommandResult(status: failure(command) ? 1 : 0,
                              output: failure(command) ? "simulated failure" : "")
     }
@@ -45,19 +55,31 @@ final class ApplierTests: XCTestCase {
         try FileManager.default.createDirectory(at: agents, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: stateDirectory, withIntermediateDirectories: true)
         try Data().write(to: agents.appendingPathComponent("local.power-screen.plist"))
-        let runner = RecordingRunner()
+        let runner = RecordingRunner(missingDelete: true)
         var home = SecuritySettings.publicMode
         home.powerRuleEnabled = true
         home.requirePassword = nil
         home.passwordDelaySeconds = nil
         home.screenSaverSeconds = 10800
-        try await ProfileApplier(runner: runner, home: root, userID: 555).apply(home)
+        let applier = ProfileApplier(runner: runner, home: root, userID: 555)
+        try await applier.apply(home)
         XCTAssertTrue(runner.commands.contains { $0.arguments == ["enable", "gui/555/local.power-screen"] })
         XCTAssertTrue(runner.commands.contains { $0.arguments.first == "bootstrap" })
         XCTAssertTrue(runner.commands.contains { $0.arguments.first == "kickstart" })
         let state = try JSONSerialization.jsonObject(with: Data(contentsOf: stateDirectory.appendingPathComponent("state.json"))) as? [String: Any]
         XCTAssertEqual(state?["battery_idle_seconds"] as? Int, 10800)
         XCTAssertEqual(state?["last_power_source"] as? String, "Battery Power")
+        var effective = home
+        effective.screenSaverSeconds = 0
+        let onAC = LiveSettings(settings: effective, onPower: true, fileVaultOn: true)
+        let captured = try await applier.recoverableSettings(from: onAC)
+        XCTAssertEqual(captured, home)
+
+        try FileManager.default.removeItem(at: stateDirectory.appendingPathComponent("state.json"))
+        do {
+            _ = try await applier.recoverableSettings(from: onAC)
+            XCTFail("A missing timer must not turn into a zero-minute recovery preference.")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("saved battery timer")) }
     }
 
     func testAuthenticationCancellationLeavesUserSettingsUntouched() async {

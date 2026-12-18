@@ -45,9 +45,13 @@ public struct SecuritySettings: Codable, Equatable, Sendable {
     }
 
     public func matches(_ actual: Self, onPower: Bool) -> Bool {
+        expectedSettings(onPower: onPower) == actual
+    }
+
+    func expectedSettings(onPower: Bool) -> Self {
         var expected = self
         if powerRuleEnabled && onPower { expected.screenSaverSeconds = 0 }
-        return expected == actual
+        return expected
     }
 
     public var protectionSummary: String {

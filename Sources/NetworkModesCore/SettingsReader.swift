@@ -65,9 +65,10 @@ public struct SettingsReader: Sendable {
     }
 
     private func preference(_ key: String) throws -> Int? {
-        let result = try runner.run(SystemCommand("/usr/bin/defaults", ["read", "com.apple.screensaver", key]))
-        if result.status != 0 { return nil }
-        guard let value = Int(result.output.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+        let domain = "com.apple.screensaver"
+        let result = try runner.run(SystemCommand("/usr/bin/defaults", ["read", domain, key]))
+        if result.isMissingDefault(domain: domain, key: key) { return nil }
+        guard result.status == 0, let value = Int(result.output.trimmingCharacters(in: .whitespacesAndNewlines)) else {
             throw ModeError.unreadableSetting(key)
         }
         return value

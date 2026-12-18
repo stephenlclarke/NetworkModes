@@ -3,11 +3,60 @@ import SwiftUI
 import NetworkModesCore
 
 struct ProfileEditorView: View {
+    private static let stayAwakeRow = "stay-awake-rule"
     @State var profile: SecurityProfile
     @Bindable var store: ProfileStore
-    @State private var saved = false
+    let navigation: SettingsNavigation
+    private var hasUnsavedChanges: Bool {
+        store.profiles.first { $0.id == profile.id } != profile
+    }
 
     var body: some View {
+        VStack(spacing: 0) {
+            ScrollViewReader { scroll in
+                profileForm
+                    .onChange(of: navigation.stayAwakeRequest, initial: true) { _, request in
+                        guard let request, navigation.profile == profile.id else { return }
+                        Task { @MainActor in
+                            guard navigation.stayAwakeRequest == request else { return }
+                            scroll.scrollTo(Self.stayAwakeRow, anchor: .center)
+                            navigation.stayAwakeRequest = nil
+                        }
+                    }
+            }
+            Divider()
+            saveBar
+        }
+        .navigationTitle(profile.name)
+    }
+
+    private var saveBar: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let error = store.errorMessage {
+                Text(error).foregroundStyle(.red).font(.caption)
+            }
+            HStack {
+                Button("Duplicate") { _ = store.duplicate(profile.id) }
+                Spacer()
+                if hasUnsavedChanges { Text("Unsaved changes").foregroundStyle(.secondary) }
+                Button("Save Profile", action: save)
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut("s", modifiers: .command)
+                    .disabled(!hasUnsavedChanges)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+
+    private func save() {
+        if store.save(profile), let saved = store.profiles.first(where: { $0.id == profile.id }) {
+            profile = saved
+        }
+    }
+
+    private var profileForm: some View {
         Form {
             Section("Profile") {
                 TextField("Name", text: $profile.name)
@@ -28,13 +77,9 @@ struct ProfileEditorView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Display and screen lock") {
-                Stepper("Display on battery: \(minutes(profile.settings.batteryDisplayMinutes))",
-                        value: $profile.settings.batteryDisplayMinutes, in: 0...180)
-                Stepper("Display on power: \(minutes(profile.settings.powerDisplayMinutes))",
-                        value: $profile.settings.powerDisplayMinutes, in: 0...180)
-                Stepper("Screen saver: \(minutes(profile.settings.screenSaverSeconds / 60))",
-                        value: Binding(get: { profile.settings.screenSaverSeconds / 60 },
-                                       set: { profile.settings.screenSaverSeconds = $0 * 60 }), in: 0...180)
+                TimeoutPicker("Display on battery", value: $profile.settings.batteryDisplayMinutes, unit: .minutes)
+                TimeoutPicker("Display on power", value: $profile.settings.powerDisplayMinutes, unit: .minutes)
+                TimeoutPicker("Screen saver", value: $profile.settings.screenSaverSeconds, unit: .seconds)
                 Picker("Require password", selection: $profile.settings.requirePassword) {
                     Text("Use macOS default").tag(Int?.none)
                     Text("Yes").tag(Int?.some(1))
@@ -48,6 +93,7 @@ struct ProfileEditorView: View {
                     Text("5 minutes").tag(Int?.some(300))
                 }
                 Toggle("Use existing stay-awake rule on power", isOn: $profile.settings.powerRuleEnabled)
+                    .id(Self.stayAwakeRow)
                 Text("The stay-awake option uses your existing local.power-screen rule. iPhone Mirroring or device management can enforce a password independently.")
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -58,18 +104,60 @@ struct ProfileEditorView: View {
                     NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.wifi-settings-extension")!)
                 }
             }
-            HStack {
-                Button("Duplicate") { _ = store.duplicate(profile.id) }
-                Spacer()
-                if saved { Text("Saved").foregroundStyle(.secondary) }
-                Button("Save Profile") { saved = store.save(profile) }.buttonStyle(.borderedProminent)
-            }
-            if let error = store.errorMessage { Text(error).foregroundStyle(.red).font(.caption) }
         }
         .formStyle(.grouped)
-        .navigationTitle(profile.name)
-        .onChange(of: profile) { _, _ in saved = false }
     }
 
-    private func minutes(_ value: Int) -> String { value == 0 ? "Never" : "\(value) min" }
+}
+
+private struct TimeoutPicker: View {
+    enum Unit: String {
+        case minutes, seconds
+
+        var unitsPerMinute: Int { self == .seconds ? 60 : 1 }
+        var maximum: Int { self == .seconds ? 86_400 : 180 }
+    }
+
+    let title: String
+    let unit: Unit
+    @Binding var value: Int
+    @State private var showCustom: Bool
+
+    init(_ title: String, value: Binding<Int>, unit: Unit) {
+        self.title = title
+        self.unit = unit
+        _value = value
+        _showCustom = State(initialValue: ![0, 5, 15].map { $0 * unit.unitsPerMinute }.contains(value.wrappedValue))
+    }
+
+    var body: some View {
+        Picker(title, selection: selection) {
+            Text("5 minutes").tag(5 * unit.unitsPerMinute)
+            Text("15 minutes").tag(15 * unit.unitsPerMinute)
+            Text("Never").tag(0)
+            Text("Custom").tag(-1)
+        }
+        if showCustom {
+            LabeledContent("\(title) (\(unit.rawValue))") {
+                TextField("Custom \(title.lowercased()) in \(unit.rawValue)", value: customValue, format: .number.grouping(.never))
+                    .labelsHidden()
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: 76)
+            }
+        }
+    }
+
+    private var selection: Binding<Int> {
+        Binding(
+            get: { showCustom ? -1 : value },
+            set: { choice in
+                showCustom = choice == -1
+                if !showCustom { value = choice }
+            }
+        )
+    }
+
+    private var customValue: Binding<Int> {
+        Binding(get: { value }, set: { value = min(max(0, $0), unit.maximum) })
+    }
 }

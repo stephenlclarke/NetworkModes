@@ -12,6 +12,22 @@ public actor ProfileApplier {
         self.userID = userID
     }
 
+    private var powerRuleState: URL {
+        home.appendingPathComponent("Library/Application Support/Power Screen Settings/state.json")
+    }
+
+    public func recoverableSettings(from live: LiveSettings) throws -> SecuritySettings {
+        var settings = live.settings
+        if settings.powerRuleEnabled && live.onPower {
+            // The rule sets the live AC timer to zero but keeps the battery timer in its state file.
+            struct PowerRuleState: Decodable { let battery_idle_seconds: Int }
+            guard let saved = try? JSONDecoder().decode(PowerRuleState.self, from: Data(contentsOf: powerRuleState))
+            else { throw ModeError.unreadableSetting("the stay-awake rule’s saved battery timer") }
+            settings.screenSaverSeconds = saved.battery_idle_seconds
+        }
+        return try settings.validated()
+    }
+
     public func apply(_ settings: SecuritySettings) throws {
         let plan = try CommandPlan(settings: settings)
         let rule = home.appendingPathComponent("Library/LaunchAgents/local.power-screen.plist")
@@ -24,17 +40,18 @@ public actor ProfileApplier {
         _ = try runner.run(SystemCommand("/bin/launchctl", ["bootout", label]))
         for command in plan.userPreferences {
             let result = try runner.run(command)
-            let missing = command.arguments.first == "delete" && result.output.contains("does not exist")
+            let arguments = command.arguments
+            let missing = arguments.count == 3 && arguments.first == "delete" &&
+                result.isMissingDefault(domain: arguments[1], key: arguments[2])
             guard result.status == 0 || missing else { throw ModeError.commandFailed(result.output) }
         }
         if plan.usePowerRule {
-            let state = home.appendingPathComponent("Library/Application Support/Power Screen Settings/state.json")
             let data = try JSONSerialization.data(withJSONObject: [
                 "battery_idle_seconds": settings.screenSaverSeconds,
                 "last_power_source": "Battery Power",
             ])
-            try data.write(to: state, options: .atomic)
-            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: state.path)
+            try data.write(to: powerRuleState, options: .atomic)
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: powerRuleState.path)
             _ = try runner.checked(SystemCommand("/bin/launchctl", ["enable", label]))
             _ = try runner.checked(SystemCommand("/bin/launchctl", ["bootstrap", "gui/\(userID)", rule.path]))
             _ = try runner.checked(SystemCommand("/bin/launchctl", ["kickstart", label]))
@@ -54,7 +71,7 @@ public actor ProfileApplier {
         let appleScript = "do shell script \"\(escaped)\" with administrator privileges"
         let authenticated = try runner.run(SystemCommand("/usr/bin/osascript", ["-e", appleScript]))
         guard authenticated.status == 0 else {
-            throw ModeError.commandFailed("The change was not completed. Approve the administrator request, or cancel and keep the current settings.")
+            throw ModeError.commandFailed("The administrator step did not complete. Check the result for the settings currently on this Mac.")
         }
     }
 }

@@ -8,6 +8,14 @@ public struct CommandResult: Sendable {
         self.status = status
         self.output = output
     }
+
+    func isMissingDefault(domain: String, key: String) -> Bool {
+        status != 0 && (
+            output.contains("Could not find key '\(key)' in domain '\(domain)'") ||
+            output.contains("The domain/default pair of (\(domain), \(key)) does not exist") ||
+            output.contains("Domain (\(domain)) not found")
+        )
+    }
 }
 
 public protocol SystemCommandRunning: Sendable {
