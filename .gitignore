@@ -1,0 +1,13 @@
+.build/
+dist/
+.DS_Store
+.scannerwork/
+coverage/
+coverage.xml
+.swiftpm/
+*.xcuserstate
+*.profraw
+*.profdata
+*.zip
+*.dmg
+*.log

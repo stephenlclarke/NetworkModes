@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Install validation tools
+        run: brew install shellcheck markdownlint-cli actionlint
+      - name: Build, test and check coverage
+        run: make ci
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetworkModes-macos
+          path: dist/NetworkModes.app
+      - name: SonarQube analysis
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          test -n "$SONAR_TOKEN" || { echo 'SONAR_TOKEN is required for analysis.' >&2; exit 1; }
+          brew install sonar-scanner
+          sonar-scanner -Dsonar.projectVersion="${{ github.sha }}"
