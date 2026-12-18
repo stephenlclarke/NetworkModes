@@ -7,6 +7,7 @@ struct NetworkModesApp: App {
     var body: some Scene {
         MenuBarExtra {
             ModeMenuView(store: delegate.store)
+                .background(MenuWindowObserver())
         } label: {
             ModeStatusLabel(store: delegate.store)
         }

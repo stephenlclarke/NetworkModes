@@ -72,6 +72,8 @@ An administrator request appears when required. The app uses existing authorised
 
 Choose **About** from the menu bar to see the app icon, contact email, version, source commit and release date. Local builds show **Unreleased**.
 
+Closing the menu bar panel also dismisses any other open Network Modes windows.
+
 ## Profile settings
 
 | Setting | Public preset | Home |
