@@ -70,6 +70,8 @@ Under **Icon**, choose **Emoji or font glyph**, enter a character, or open **Emo
 
 An administrator request appears when required. The app uses existing authorised `sudo` access if available; otherwise macOS asks for an administrator password. The app does not store passwords or install a privileged background helper.
 
+Choose **About** from the menu bar to see the app icon, contact email, version, source commit and release date. Local builds show **Unreleased**.
+
 ## Profile settings
 
 | Setting | Public preset | Home |

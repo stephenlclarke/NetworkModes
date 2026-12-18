@@ -48,6 +48,7 @@ struct ModeMenuView: View {
             if let error = store.errorMessage { Text(error).font(.caption).foregroundStyle(.red).textSelection(.enabled) }
             Divider()
             HStack {
+                Button("About") { AboutPanel.show() }
                 SettingsLink { Label("Settings...", systemImage: "gearshape") }
                 Spacer()
                 Button("Refresh") { Task { await store.refresh() } }.disabled(store.isBusy)
