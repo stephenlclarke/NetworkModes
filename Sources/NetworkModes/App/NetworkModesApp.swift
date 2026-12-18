@@ -25,7 +25,7 @@ struct NetworkModesApp: App {
 final class NetworkModesDelegate: NSObject, NSApplicationDelegate {
     static var showSettings: (() -> Void)?
 
-    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+    func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
         Self.showSettings?()
         return true
     }

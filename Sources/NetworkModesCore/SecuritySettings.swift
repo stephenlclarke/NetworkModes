@@ -13,24 +13,24 @@ public struct SecuritySettings: Codable, Equatable, Sendable {
 
     public init(
         firewallEnabled: Bool, blockIncoming: Bool, stealthMode: Bool,
-        batteryDisplayMinutes: Int, powerDisplayMinutes: Int, screenSaverSeconds: Int,
-        requirePassword: Int?, passwordDelaySeconds: Int?, powerRuleEnabled: Bool
+        displayMinutes: (battery: Int, power: Int), screenSaverSeconds: Int,
+        password: (required: Int?, delaySeconds: Int?), powerRuleEnabled: Bool
     ) {
         self.firewallEnabled = firewallEnabled
         self.blockIncoming = blockIncoming
         self.stealthMode = stealthMode
-        self.batteryDisplayMinutes = batteryDisplayMinutes
-        self.powerDisplayMinutes = powerDisplayMinutes
+        self.batteryDisplayMinutes = displayMinutes.battery
+        self.powerDisplayMinutes = displayMinutes.power
         self.screenSaverSeconds = screenSaverSeconds
-        self.requirePassword = requirePassword
-        self.passwordDelaySeconds = passwordDelaySeconds
+        self.requirePassword = password.required
+        self.passwordDelaySeconds = password.delaySeconds
         self.powerRuleEnabled = powerRuleEnabled
     }
 
     public static let publicMode = SecuritySettings(
         firewallEnabled: true, blockIncoming: true, stealthMode: true,
-        batteryDisplayMinutes: 5, powerDisplayMinutes: 5, screenSaverSeconds: 300,
-        requirePassword: 1, passwordDelaySeconds: 0, powerRuleEnabled: false
+        displayMinutes: (5, 5), screenSaverSeconds: 300,
+        password: (1, 0), powerRuleEnabled: false
     )
 
     public func validated() throws -> Self {

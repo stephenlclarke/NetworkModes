@@ -55,9 +55,9 @@ public struct SettingsReader: Sendable {
             firewallEnabled: try Self.firewallEnabled(global),
             blockIncoming: try Self.firewallFlag(block, enabled: "blocking all", disabled: "disabled"),
             stealthMode: try Self.firewallFlag(stealth, enabled: "is on", disabled: "is off"),
-            batteryDisplayMinutes: displays.battery, powerDisplayMinutes: displays.power,
-            screenSaverSeconds: seconds, requirePassword: try preference("askForPassword"),
-            passwordDelaySeconds: try preference("askForPasswordDelay"), powerRuleEnabled: loaded
+            displayMinutes: displays, screenSaverSeconds: seconds,
+            password: (try preference("askForPassword"), try preference("askForPasswordDelay")),
+            powerRuleEnabled: loaded
         )
         let source = try runner.checked(SystemCommand("/usr/bin/pmset", ["-g", "batt"]))
         let vault = try runner.checked(SystemCommand("/usr/bin/fdesetup", ["status"]))

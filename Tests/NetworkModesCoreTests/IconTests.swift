@@ -22,8 +22,8 @@ final class IconTests: XCTestCase {
     func testOlderProfilesGetIconsWithoutChangingSettings() throws {
         for settings in [SecuritySettings.publicMode, SecuritySettings(
             firewallEnabled: true, blockIncoming: false, stealthMode: false,
-            batteryDisplayMinutes: 10, powerDisplayMinutes: 0, screenSaverSeconds: 10800,
-            requirePassword: nil, passwordDelaySeconds: nil, powerRuleEnabled: true
+            displayMinutes: (10, 0), screenSaverSeconds: 10800,
+            password: (nil, nil), powerRuleEnabled: true
         )] {
             var data = try JSONSerialization.jsonObject(with: JSONEncoder().encode(SecurityProfile(name: "Old", settings: settings))) as! [String: Any]
             data.removeValue(forKey: "icon")
