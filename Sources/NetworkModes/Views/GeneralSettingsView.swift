@@ -10,7 +10,10 @@ struct GeneralSettingsView: View {
     var body: some View {
         Form {
             Section("Startup") {
-                Toggle("Launch at Login", isOn: Binding(get: { status == .enabled }, set: setLaunchAtLogin))
+                Toggle("Launch at Login", isOn: Binding(
+                    get: { status == .enabled },
+                    set: { enabled in setLaunchAtLogin(enabled) }
+                ))
                     .disabled(status == .requiresApproval)
                 if status == .requiresApproval {
                     Text("Allow Network Modes in Login Items to launch it when you sign in.")
