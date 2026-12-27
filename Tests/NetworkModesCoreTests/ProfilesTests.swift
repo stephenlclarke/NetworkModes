@@ -163,4 +163,63 @@ final class ProfilesTests: XCTestCase {
         try library.delete(publicID)
         XCTAssertNil(library.suggestedProfile(for: other))
     }
+
+    func testObservedAssociationRecordsProfileWithoutSuppressingPublicReminder() throws {
+        var home = SecuritySettings.publicMode
+        home.blockIncoming = false
+        var library = ProfileLibrary(home: home)
+        let homeID = library.profiles[0].id
+        let publicID = library.profiles[1].id
+        let cafe = WiFiNetwork(name: "Example", securityType: 0, bssid: "02:00:00:00:aa:01")
+        let otherAccessPoint = WiFiNetwork(name: "Example", securityType: 0, bssid: "02:00:00:00:aa:02")
+        let nameOnly = WiFiNetwork(name: "Example", securityType: 0)
+
+        XCTAssertFalse(try library.associate(nameOnly, with: homeID, observed: true))
+        XCTAssertFalse(try library.associate(cafe, with: nil, observed: true))
+        XCTAssertTrue(try library.associate(cafe, with: homeID, observed: true))
+        XCTAssertFalse(try library.associate(cafe, with: publicID, observed: true))
+        XCTAssertNil(library.association(for: otherAccessPoint))
+
+        let encoded = try JSONEncoder().encode(library)
+        library = try JSONDecoder().decode(ProfileLibrary.self, from: encoded)
+        XCTAssertEqual(library.associatedProfile(for: cafe)?.id, homeID)
+        XCTAssertEqual(library.suggestedProfile(for: cafe)?.id, publicID)
+        XCTAssertEqual(library.unfamiliarNetworkProfile(for: cafe)?.id, publicID)
+
+        XCTAssertTrue(try library.associate(cafe, with: homeID))
+        XCTAssertFalse(try library.associate(cafe, with: publicID, observed: true))
+        XCTAssertEqual(library.suggestedProfile(for: cafe)?.id, homeID)
+        XCTAssertNil(library.unfamiliarNetworkProfile(for: cafe))
+    }
+
+    func testAutomaticProfileRequiresExplicitAccessPointAndFreshNearbyLocation() throws {
+        var library = ProfileLibrary(home: .publicMode)
+        let homeID = library.profiles[0].id
+        let network = WiFiNetwork(name: "Home", securityType: 4, bssid: "02:00:00:00:aa:01")
+        let now = Date(timeIntervalSince1970: 1000)
+        let here = NetworkLocation(latitude: 51.5, longitude: 0, accuracyMetres: 20, capturedAt: now)
+        let nearby = NetworkLocation(latitude: 51.5002, longitude: 0, accuracyMetres: 35, capturedAt: now)
+        let farAway = NetworkLocation(latitude: 51.502, longitude: 0, accuracyMetres: 20, capturedAt: now)
+        let inaccurate = NetworkLocation(latitude: 51.5, longitude: 0, accuracyMetres: 75, capturedAt: now)
+        let differentName = WiFiNetwork(name: "Other", securityType: 4, bssid: network.bssid)
+        let differentSecurity = WiFiNetwork(name: "Home", securityType: 0, bssid: network.bssid)
+        let differentAddress = WiFiNetwork(name: "Home", securityType: 4, bssid: "02:00:00:00:aa:02")
+
+        try library.associate(network, with: homeID, observed: true)
+        XCTAssertThrowsError(try library.setSwitchLocation(here, for: network, at: now))
+        try library.associate(network, with: homeID)
+        XCTAssertNil(library.automaticProfile(for: network, location: here, at: now))
+        XCTAssertThrowsError(try library.setSwitchLocation(inaccurate, for: network, at: now))
+        try library.setSwitchLocation(here, for: network, at: now)
+        library = try JSONDecoder().decode(ProfileLibrary.self, from: JSONEncoder().encode(library))
+        XCTAssertEqual(library.automaticProfile(for: network, location: nearby, at: now)?.id, homeID)
+        XCTAssertNil(library.automaticProfile(for: network, location: farAway, at: now))
+        XCTAssertNil(library.automaticProfile(for: network, location: inaccurate, at: now))
+        XCTAssertNil(library.automaticProfile(for: network, location: here, at: now.addingTimeInterval(31)))
+        for mismatch in [differentName, differentSecurity, differentAddress] {
+            XCTAssertNil(library.automaticProfile(for: mismatch, location: here, at: now))
+        }
+        try library.setSwitchLocation(nil, for: network, at: now)
+        XCTAssertNil(library.automaticProfile(for: network, location: here, at: now))
+    }
 }

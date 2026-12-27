@@ -48,8 +48,8 @@ build_bundle() {
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
-<key>NSLocationUsageDescription</key><string>Network Modes reads nearby Wi-Fi access points. It records this Mac's location if you enable observation locations.</string>
-<key>NSLocationWhenInUseUsageDescription</key><string>Network Modes reads nearby Wi-Fi access points. It records this Mac's location if you enable observation locations.</string>
+<key>NSLocationUsageDescription</key><string>Network Modes uses Location Services to identify Wi-Fi access points, check saved locations for automatic switching, and record optional Wi-Fi observations.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>Network Modes uses Location Services to identify Wi-Fi access points, check saved locations for automatic switching, and record optional Wi-Fi observations.</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST

@@ -12,6 +12,7 @@ final class WiFiMonitor: NSObject, CLLocationManagerDelegate, CWEventDelegate {
     private let location = CLLocationManager()
     private var isMonitoring = false
     private var pendingLocations: [WiFiNetwork: Date] = [:]
+    private var currentLocationRequest: (network: WiFiNetwork, started: Date)?
     private(set) var isEnabled = UserDefaults.standard.bool(forKey: preference)
     private(set) var recordsLocations = UserDefaults.standard.bool(forKey: locationPreference)
     private(set) var needsPermission = false
@@ -22,6 +23,7 @@ final class WiFiMonitor: NSObject, CLLocationManagerDelegate, CWEventDelegate {
     var onRead: (([WiFiReading], Date, Bool) -> Void)?
     var onLocate: ((NetworkLocation, Set<WiFiNetwork>) -> Void)?
     var onConnectionChange: ((WiFiNetwork?) -> Void)?
+    var onCurrentLocation: ((WiFiNetwork, NetworkLocation?) -> Void)?
 
     override init() {
         super.init()
@@ -62,13 +64,25 @@ final class WiFiMonitor: NSObject, CLLocationManagerDelegate, CWEventDelegate {
             }
             let reading = readNetwork()
             current = reading?.network
-            if let reading, reading.network != previous { record([reading], connected: true) }
+            if let reading, connectionChanged(from: previous) { record([reading], connected: true) }
         } else {
             if isMonitoring { try? client.stopMonitoringAllEvents() }
             isMonitoring = false
             current = nil
         }
-        if previous != current { onConnectionChange?(current) }
+        if connectionChanged(from: previous) { onConnectionChange?(current) }
+    }
+
+    private func connectionChanged(from previous: WiFiNetwork?) -> Bool {
+        previous != current || previous?.name != current?.name || previous?.securityType != current?.securityType
+    }
+
+    func requestCurrentLocation(for network: WiFiNetwork) {
+        guard isEnabled, location.authorizationStatus == .authorizedAlways,
+              current?.matchesAccessPoint(network) == true else { return }
+        let needsRequest = currentLocationRequest == nil && pendingLocations.isEmpty
+        currentLocationRequest = (network, Date())
+        if needsRequest { location.requestLocation() }
     }
 
     func recordCurrent() {
@@ -101,7 +115,7 @@ final class WiFiMonitor: NSObject, CLLocationManagerDelegate, CWEventDelegate {
         let time = Date()
         onRead?(accessPoints, time, connected)
         if recordsLocations {
-            let needsRequest = pendingLocations.isEmpty
+            let needsRequest = pendingLocations.isEmpty && currentLocationRequest == nil
             for reading in accessPoints { pendingLocations[reading.network] = time }
             if needsRequest {
                 locationMessage = "Reading observation location…"
@@ -112,12 +126,20 @@ final class WiFiMonitor: NSObject, CLLocationManagerDelegate, CWEventDelegate {
     }
 
     private func finishLocation(_ fix: NetworkLocation?) {
+        let currentRequest = currentLocationRequest
+        currentLocationRequest = nil
         let requests = pendingLocations
         pendingLocations.removeAll()
+        if let currentRequest, isEnabled, location.authorizationStatus == .authorizedAlways,
+           current?.matchesAccessPoint(currentRequest.network) == true {
+            let fresh = fix.flatMap { $0.capturedAt >= currentRequest.started ? $0 : nil }
+            onCurrentLocation?(currentRequest.network, fresh)
+        }
         guard isEnabled, recordsLocations, location.authorizationStatus == .authorizedAlways else {
             locationMessage = nil
             return
         }
+        guard !requests.isEmpty else { return }
         guard let fix, !requests.isEmpty else {
             locationMessage = "Location unavailable. Scan again to retry."
             return

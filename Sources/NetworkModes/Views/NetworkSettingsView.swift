@@ -58,9 +58,14 @@ struct NetworkSettingsView: View {
                 Button("Scan Nearby") { Task { await store.wiFi.scan() } }
                     .disabled(!store.wiFi.isEnabled || store.wiFi.needsPermission || store.wiFi.isScanning)
             }
-            Toggle("Remind me to use Public on unfamiliar Wi-Fi", isOn: Binding(
+            Toggle("Remind me to switch profiles on Wi-Fi", isOn: Binding(
                 get: { store.reminder.isEnabled },
                 set: { enabled in Task { await store.setNetworkReminders(enabled) } }
+            ))
+            .disabled(!store.wiFi.isEnabled || store.wiFi.needsPermission)
+            Toggle("Switch automatically at saved Wi-Fi locations", isOn: Binding(
+                get: { store.automaticallySwitchProfiles },
+                set: { enabled in store.setAutomaticSwitching(enabled) }
             ))
             .disabled(!store.wiFi.isEnabled || store.wiFi.needsPermission)
             HStack {

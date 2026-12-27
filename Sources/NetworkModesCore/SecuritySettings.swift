@@ -72,6 +72,7 @@ public enum ModeError: LocalizedError, Equatable {
     case missingProfile
     case noHomeSnapshot
     case unreadableSetting(String)
+    case administratorApprovalRequired
     case commandFailed(String)
 
     public var errorDescription: String? {
@@ -80,6 +81,7 @@ public enum ModeError: LocalizedError, Equatable {
         case .invalidName: "Enter a profile name from 1 to 60 characters."
         case .missingProfile: "That profile no longer exists."
         case .noHomeSnapshot: "Save your current settings before switching profiles."
+        case .administratorApprovalRequired: "Apply the suggested profile to authorise this switch."
         case let .unreadableSetting(name): "Could not read \(name). No settings were changed."
         case let .commandFailed(message): message
         }

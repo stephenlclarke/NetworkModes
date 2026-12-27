@@ -28,13 +28,13 @@ public actor ProfileApplier {
         return try settings.validated()
     }
 
-    public func apply(_ settings: SecuritySettings) throws {
+    public func apply(_ settings: SecuritySettings, allowAdministratorPrompt: Bool = true) throws {
         let plan = try CommandPlan(settings: settings)
         let rule = home.appendingPathComponent("Library/LaunchAgents/local.power-screen.plist")
         if plan.usePowerRule && !FileManager.default.fileExists(atPath: rule.path) {
             throw ModeError.commandFailed("The saved stay-awake rule is missing. Turn that option off or restore its LaunchAgent.")
         }
-        try runAdministrator(plan.privilegedScript)
+        try runAdministrator(plan.privilegedScript, allowPrompt: allowAdministratorPrompt)
         let label = "gui/\(userID)/local.power-screen"
         _ = try runner.checked(SystemCommand("/bin/launchctl", ["disable", label]))
         _ = try runner.run(SystemCommand("/bin/launchctl", ["bootout", label]))
@@ -58,12 +58,13 @@ public actor ProfileApplier {
         }
     }
 
-    private func runAdministrator(_ script: String) throws {
+    private func runAdministrator(_ script: String, allowPrompt: Bool) throws {
         let preflight = try runner.run(SystemCommand("/usr/bin/sudo", ["-n", "/usr/bin/true"]))
         if preflight.status == 0 {
             _ = try runner.checked(SystemCommand("/usr/bin/sudo", ["-n", "/bin/sh", "-c", script]))
             return
         }
+        guard allowPrompt else { throw ModeError.administratorApprovalRequired }
         // A normal macOS administrator prompt is used when sudo is not already authorised.
         let escaped = script.replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "\"", with: "\\\"")

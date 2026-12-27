@@ -91,13 +91,15 @@ An import keeps the original Home snapshot and capture date already stored on th
 
 In **Settings → Wi-Fi**, turn on **Enable Wi-Fi detection and suggestions** and allow Location Services. The app records the access point you join. Choose **Scan Nearby** to record other visible access points. Select an entry to see its SSID, BSSID, available radio and beacon details, and when the Mac last saw or joined it.
 
-Entries use the access point address (BSSID). Access points with the same SSID appear separately, including separate radios in a mesh network. Choose **Suggested profile** to assign or remove a profile. With detection enabled, a verified profile switch also remembers the profile for the access point this Mac stayed connected to during the switch. One profile can be assigned to many access points. Older associations saved by name remain visible so you can assign their profiles to specific access points.
+Entries use the access point address (BSSID). Access points with the same SSID appear separately, including separate radios in a mesh network. If the current access point has no association and the Mac's settings match a saved profile, Network Modes records it as the **Observed profile**. The access point still qualifies for the unfamiliar Wi-Fi reminder. Choose **Suggested profile** to set a preference, or **Use default** to clear it. A verified profile switch also remembers the new profile for the access point the Mac stayed connected to during the switch. Older associations saved by name remain visible so you can assign their profiles to specific access points.
 
 Turn on **Record observation locations** to request a location fix when the Mac joins or scans for networks and when a profile switch succeeds. The map shows where the Mac observed the access point, with the time of the fix and estimated accuracy. You can remove the location or the whole observation from its details. Apple Maps can fetch map tiles while you view a saved location.
 
-On an access point without an association, the menu offers a profile that meets the Public preset's protection requirements if one is available. Choose **Suggest: [profile]** to apply it. The usual confirmation and administrator request still apply. All profile switches require user action.
+On an access point without a preferred profile, the menu offers a profile that meets the Public preset's protection requirements if one is available. Choose **Suggest: [profile]** to apply it. The usual confirmation and administrator request still apply to manual switches.
 
-Turn on **Remind me to use Public on unfamiliar Wi-Fi** and allow notifications to get an **Apply Public Settings** action when you join a new access point. The app checks the access point and profile again before applying the settings.
+Turn on **Remind me to switch profiles on Wi-Fi** and allow notifications to get a Public reminder on unfamiliar Wi-Fi or a reminder for a saved profile when you return.
+
+To enable automatic switching, select **Current Wi-Fi**, choose its **Suggested profile**, and select **Save Current Location for Automatic Switching**. Then turn on **Switch automatically at saved Wi-Fi locations**. The access point address, Wi-Fi name and security type must match. A location fix must be at most 30 seconds old, and its distance from the saved point plus both accuracy estimates must be at most 150 metres. If the app cannot confirm the location or needs administrator approval, it offers the profile for you to apply. Saved switch locations are local and stay separate from the observation map history.
 
 ## Profile settings
 

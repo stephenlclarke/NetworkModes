@@ -34,10 +34,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
         networkMonitor.start(queue: DispatchQueue(label: "tools.xyzzy.NetworkModes.network"))
         store.reminder.onApply = { [weak self] bssid, profileID in
-            guard let self, let (network, profile) = store.publicReminderProfile(bssid: bssid, profileID: profileID)
+            guard let self, let (network, profile) = store.reminderProfile(bssid: bssid, profileID: profileID)
             else { return }
             apply(profile, on: network)
         }
+        store.onAutomaticSwitchResult = { [weak self] result in self?.show(result) }
         Task { await store.refresh() }
     }
 

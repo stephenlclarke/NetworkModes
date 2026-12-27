@@ -19,6 +19,21 @@ struct WiFiDetailsView: View {
                 }
                 profileAssociation
             }
+            if let association = store.library?.association(for: accessPoint), association.observed != true,
+               association.switchLocation != nil || accessPoint == store.wiFi.current {
+                Section("Automatic switching location") {
+                    if let location = association.switchLocation {
+                        observationMap(location, label: "Saved switch location")
+                        Button("Remove Saved Switch Location") { store.clearSwitchLocation(for: association.network) }
+                    }
+                    if accessPoint == store.wiFi.current {
+                        Button("Save Current Location for Automatic Switching") {
+                            store.saveCurrentSwitchLocation(for: accessPoint)
+                        }
+                        if let message = store.switchLocationMessage { Text(message).foregroundStyle(.secondary) }
+                    }
+                }
+            }
             if let record {
                 if hasRadioDetails(record.reading) { radioDetails(record.reading) }
                 Section("Detection") {
@@ -71,11 +86,18 @@ struct WiFiDetailsView: View {
                 Button("Forget Name-Only Association") { store.remember(accessPoint, profileID: nil) }
             }
         } else if store.library != nil {
+            if store.library?.association(for: accessPoint)?.observed == true,
+               let profile = store.library?.associatedProfile(for: accessPoint) {
+                LabeledContent("Observed profile", value: profile.name)
+            }
             Picker("Suggested profile", selection: Binding(
-                get: { store.library?.associatedProfile(for: accessPoint)?.id },
+                get: {
+                    let association = store.library?.association(for: accessPoint)
+                    return association?.observed == true ? nil : association?.profileID
+                },
                 set: { store.remember(accessPoint, profileID: $0) }
             )) {
-                Text("No association").tag(UUID?.none)
+                Text("Use default").tag(UUID?.none)
                 ForEach(store.profiles) { profile in
                     Text(profile.name).tag(Optional(profile.id))
                 }
@@ -122,12 +144,12 @@ struct WiFiDetailsView: View {
         reading.securityModes?.isEmpty == false || reading.wiFiStandards?.isEmpty == false
     }
 
-    private func observationMap(_ fix: NetworkLocation) -> some View {
+    private func observationMap(_ fix: NetworkLocation, label: String = "Observed here") -> some View {
         let centre = CLLocationCoordinate2D(latitude: fix.latitude, longitude: fix.longitude)
         let span = max(400, fix.accuracyMetres * 3)
         let region = MKCoordinateRegion(center: centre, latitudinalMeters: span, longitudinalMeters: span)
         return Map(initialPosition: .region(region)) {
-            Marker("Observed here", coordinate: centre)
+            Marker(label, coordinate: centre)
             if fix.accuracyMetres > 0 {
                 MapCircle(center: centre, radius: fix.accuracyMetres)
                     .foregroundStyle(.blue.opacity(0.15))
@@ -135,6 +157,6 @@ struct WiFiDetailsView: View {
         }
         .id(fix.capturedAt)
         .frame(height: 240)
-        .accessibilityLabel("Map of this Mac’s observation location")
+        .accessibilityLabel(label)
     }
 }

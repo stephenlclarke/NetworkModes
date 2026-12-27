@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 
 public struct WiFiNetwork: Codable, Hashable, Sendable {
@@ -32,6 +33,10 @@ public struct WiFiNetwork: Codable, Hashable, Sendable {
         return rhs.bssid == nil && lhs.name == rhs.name && lhs.securityType == rhs.securityType
     }
 
+    public func matchesAccessPoint(_ other: Self) -> Bool {
+        bssid != nil && bssid == other.bssid && name == other.name && securityType == other.securityType
+    }
+
     public func hash(into hasher: inout Hasher) {
         hasher.combine(bssid)
         if bssid == nil {
@@ -44,6 +49,8 @@ public struct WiFiNetwork: Codable, Hashable, Sendable {
 public struct NetworkAssociation: Codable, Equatable, Identifiable, Sendable {
     public let network: WiFiNetwork
     public let profileID: UUID
+    public let observed: Bool?
+    public let switchLocation: NetworkLocation?
     public var id: WiFiNetwork { network }
 }
 
@@ -63,5 +70,17 @@ public struct NetworkLocation: Codable, Equatable, Sendable {
     var isValid: Bool {
         (-90...90).contains(latitude) && (-180...180).contains(longitude) &&
         accuracyMetres.isFinite && accuracyMetres >= 0
+    }
+
+    public func isRecentAndAccurate(at time: Date) -> Bool {
+        let age = time.timeIntervalSince(capturedAt)
+        return isValid && (0...30).contains(age) && accuracyMetres <= 65
+    }
+
+    func isNear(_ reference: Self, at time: Date) -> Bool {
+        guard isRecentAndAccurate(at: time), reference.isValid, reference.accuracyMetres <= 65 else { return false }
+        let current = CLLocation(latitude: latitude, longitude: longitude)
+        let saved = CLLocation(latitude: reference.latitude, longitude: reference.longitude)
+        return current.distance(from: saved) + accuracyMetres + reference.accuracyMetres <= 150
     }
 }

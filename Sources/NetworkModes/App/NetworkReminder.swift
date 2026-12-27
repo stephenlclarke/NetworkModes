@@ -5,6 +5,7 @@ import UserNotifications
 @MainActor @Observable
 final class NetworkReminder: NSObject, UNUserNotificationCenterDelegate {
     private static let identifier = "unfamiliar-wifi"
+    private static let savedNetworkCategory = "saved-wifi-profile"
     private nonisolated static let applyAction = "apply-public-profile"
     private static let preference = "remindOnUnfamiliarWiFi"
     private let centre = UNUserNotificationCenter.current()
@@ -17,11 +18,16 @@ final class NetworkReminder: NSObject, UNUserNotificationCenterDelegate {
     override init() {
         super.init()
         centre.delegate = self
-        centre.setNotificationCategories([UNNotificationCategory(
-            identifier: Self.identifier,
-            actions: [UNNotificationAction(identifier: Self.applyAction, title: "Apply Public Settings", options: .foreground)],
-            intentIdentifiers: []
-        )])
+        centre.setNotificationCategories([
+            UNNotificationCategory(identifier: Self.identifier,
+                                   actions: [UNNotificationAction(identifier: Self.applyAction,
+                                                                  title: "Apply Public Settings", options: .foreground)],
+                                   intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.savedNetworkCategory,
+                                   actions: [UNNotificationAction(identifier: Self.applyAction,
+                                                                  title: "Switch Profile…", options: .foreground)],
+                                   intentIdentifiers: []),
+        ])
     }
 
     func setEnabled(_ enabled: Bool) async {
@@ -40,14 +46,14 @@ final class NetworkReminder: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    func offer(bssid: String, profileID: UUID) async {
+    func offer(bssid: String, profileID: UUID, profileName: String, isUnfamiliar: Bool) async {
         guard isEnabled, bssid != lastBSSID else { return }
         lastBSSID = bssid
         let requestGeneration = generation
         let content = UNMutableNotificationContent()
-        content.title = "Unfamiliar Wi-Fi network"
-        content.body = "Apply Public settings for this connection?"
-        content.categoryIdentifier = Self.identifier
+        content.title = isUnfamiliar ? "Unfamiliar Wi-Fi network" : "Returned to saved Wi-Fi"
+        content.body = isUnfamiliar ? "Apply Public settings for this connection?" : "Switch to \(profileName)?"
+        content.categoryIdentifier = isUnfamiliar ? Self.identifier : Self.savedNetworkCategory
         content.userInfo = ["bssid": bssid, "profileID": profileID.uuidString]
         do {
             try await centre.add(UNNotificationRequest(identifier: Self.identifier, content: content, trigger: nil))

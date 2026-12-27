@@ -106,9 +106,14 @@ public struct ProfileLibrary: Codable, Equatable, Sendable {
         return profiles.first { $0.id == id }
     }
 
+    public func preferredProfile(for network: WiFiNetwork) -> SecurityProfile? {
+        guard network.bssid != nil, let association = association(for: network), association.observed != true
+        else { return nil }
+        return profiles.first { $0.id == association.profileID }
+    }
+
     public func suggestedProfile(for network: WiFiNetwork) -> SecurityProfile? {
-        if network.bssid != nil, let profile = associatedProfile(for: network) { return profile }
-        return publicProfile
+        preferredProfile(for: network) ?? publicProfile
     }
 
     public var publicProfile: SecurityProfile? {
@@ -117,18 +122,46 @@ public struct ProfileLibrary: Codable, Equatable, Sendable {
     }
 
     public func unfamiliarNetworkProfile(for network: WiFiNetwork) -> SecurityProfile? {
-        guard network.bssid != nil, association(for: network) == nil else { return nil }
+        guard network.bssid != nil, preferredProfile(for: network) == nil else { return nil }
         return publicProfile
     }
 
-    public mutating func associate(_ network: WiFiNetwork, with profileID: UUID?) throws {
+    public func automaticProfile(for network: WiFiNetwork, location: NetworkLocation, at time: Date) -> SecurityProfile? {
+        guard !network.name.isEmpty, (0..<Int.max).contains(network.securityType),
+              let association = association(for: network), association.network.matchesAccessPoint(network),
+              let reference = association.switchLocation, location.isNear(reference, at: time)
+        else { return nil }
+        return preferredProfile(for: network)
+    }
+
+    @discardableResult
+    public mutating func associate(_ network: WiFiNetwork, with profileID: UUID?, observed: Bool = false) throws -> Bool {
+        let existing = association(for: network)
+        if observed {
+            guard network.bssid != nil, existing == nil, profileID != nil else { return false }
+        } else if existing?.profileID == profileID && existing?.observed != true,
+                  existing == nil || existing?.network.matchesAccessPoint(network) == true || network.bssid == nil {
+            return false
+        }
         if let profileID, !profiles.contains(where: { $0.id == profileID }) {
             throw ModeError.missingProfile
         }
         networkAssociations.removeAll { $0.network == network }
         if let profileID {
-            networkAssociations.append(NetworkAssociation(network: network, profileID: profileID))
+            networkAssociations.append(NetworkAssociation(network: network, profileID: profileID,
+                                                          observed: observed ? true : nil, switchLocation: nil))
         }
+        return true
+    }
+
+    public mutating func setSwitchLocation(_ location: NetworkLocation?, for network: WiFiNetwork, at time: Date) throws {
+        guard !network.name.isEmpty, (0..<Int.max).contains(network.securityType),
+              let index = networkAssociations.firstIndex(where: {
+            $0.observed != true && $0.network.matchesAccessPoint(network)
+        }), location?.isRecentAndAccurate(at: time) != false else { throw ModeError.invalidSettings }
+        let existing = networkAssociations[index]
+        networkAssociations[index] = NetworkAssociation(network: existing.network, profileID: existing.profileID,
+                                                        observed: existing.observed, switchLocation: location)
     }
 
     fileprivate var portableCopy: Self {

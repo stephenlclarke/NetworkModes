@@ -102,4 +102,15 @@ final class ApplierTests: XCTestCase {
         do { try await ProfileApplier(runner: preferenceFailure).apply(.publicMode); XCTFail("Expected preference error") }
         catch { XCTAssertTrue(preferenceFailure.commands.contains { $0.executable == "/usr/bin/defaults" }) }
     }
+
+    func testAutomaticSwitchRequiresExistingAdministratorAuthorisation() async {
+        let runner = RecordingRunner { $0.executable == "/usr/bin/sudo" }
+        do {
+            try await ProfileApplier(runner: runner).apply(.publicMode, allowAdministratorPrompt: false)
+            XCTFail("Expected administrator approval to be required")
+        } catch {
+            XCTAssertEqual(error as? ModeError, .administratorApprovalRequired)
+            XCTAssertEqual(runner.commands.map(\.executable), ["/usr/bin/sudo"])
+        }
+    }
 }
