@@ -1,4 +1,3 @@
-import MapKit
 import SwiftUI
 import NetworkModesCore
 
@@ -145,18 +144,24 @@ struct WiFiDetailsView: View {
     }
 
     private func observationMap(_ fix: NetworkLocation, label: String = "Observed here") -> some View {
-        let centre = CLLocationCoordinate2D(latitude: fix.latitude, longitude: fix.longitude)
-        let span = max(400, fix.accuracyMetres * 3)
-        let region = MKCoordinateRegion(center: centre, latitudinalMeters: span, longitudinalMeters: span)
-        return Map(initialPosition: .region(region)) {
-            Marker(label, coordinate: centre)
-            if fix.accuracyMetres > 0 {
-                MapCircle(center: centre, radius: fix.accuracyMetres)
-                    .foregroundStyle(.blue.opacity(0.15))
+        WiFiLocationMap(fix: fix, label: label, interactionModes: [])
+            .frame(width: 360, height: 200)
+            .clipped()
+            .allowsHitTesting(false)
+            .overlay {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture(count: 2) { openMap(fix, label: label) }
             }
-        }
-        .id(fix.capturedAt)
-        .frame(height: 240)
-        .accessibilityLabel(label)
+            .help("Double-click to open the interactive map")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(label) map preview")
+            .accessibilityAction(named: Text("Open Interactive Map")) { openMap(fix, label: label) }
+    }
+
+    private func openMap(_ fix: NetworkLocation, label: String) {
+        WiFiMapWindow.show(network: accessPoint, fix: fix, label: label,
+                           profile: store.library?.associatedProfile(for: accessPoint)?.name,
+                           security: record?.reading.activeSecurity ?? record?.reading.securityModes?.joined(separator: ", "))
     }
 }

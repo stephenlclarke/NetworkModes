@@ -54,7 +54,7 @@ public struct NetworkAssociation: Codable, Equatable, Identifiable, Sendable {
     public var id: WiFiNetwork { network }
 }
 
-public struct NetworkLocation: Codable, Equatable, Sendable {
+public struct NetworkLocation: Codable, Hashable, Sendable {
     public let latitude: Double
     public let longitude: Double
     public let accuracyMetres: Double
